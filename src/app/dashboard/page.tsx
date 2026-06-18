@@ -132,7 +132,7 @@ function DashboardContent() {
             const { data: stylistData } = await supabase.from('stylists').select('*').eq('salon_id', salonData.id)
             setStylists(stylistData || [])
             const { data: resData } = await supabase.from('reservations')
-                .select('*, menus(name, price), stylists(name)').eq('salon_id', salonData.id)
+                .select('*, menus(name, price), stylists(name), payment_status, stripe_payment_intent_id').eq('salon_id', salonData.id)
                 .order('reserved_at', { ascending: false })
             setReservations(resData || [])
 
@@ -1473,10 +1473,24 @@ function DashboardContent() {
                         {reservations.length === 0 ? <div style={{ textAlign: 'center', color: '#737373', padding: '20px 0', fontSize: 13 }}>予約がまだありません</div>
                             : reservations.map(res => (
                                 <div key={res.id} style={{ padding: '14px 0', borderBottom: '1px solid #DBDBDB' }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6, flexWrap: 'wrap' as const }}>
                                         <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 100, background: statusConfig[res.status]?.bg, color: statusConfig[res.status]?.color }}>
                                             {statusConfig[res.status]?.label}
                                         </span>
+                                        {res.stripe_payment_intent_id ? (
+                                            <span style={{
+                                                fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 100,
+                                                background: res.payment_status === 'captured' ? '#E8F5E9' : res.payment_status === 'authorized' ? '#FFF8E1' : res.payment_status === 'released' ? '#F5F5F5' : '#F5F5F5',
+                                                color: res.payment_status === 'captured' ? '#388E3C' : res.payment_status === 'authorized' ? '#F57F17' : '#9E9E9E',
+                                                border: `1px solid ${res.payment_status === 'captured' ? '#A5D6A7' : res.payment_status === 'authorized' ? '#FFE082' : '#E0E0E0'}`,
+                                            }}>
+                                                💳 {res.payment_status === 'captured' ? '決済済み' : res.payment_status === 'authorized' ? '仮押さえ中' : res.payment_status === 'released' ? '返金済み' : '未決済'}
+                                            </span>
+                                        ) : (
+                                            <span style={{ fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 100, background: '#F5F5F5', color: '#9E9E9E', border: '1px solid #E0E0E0' }}>
+                                                現地払い
+                                            </span>
+                                        )}
                                         <span style={{ fontSize: 11, color: '#737373' }}>{new Date(res.reserved_at).toLocaleString('ja-JP')}</span>
                                     </div>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
