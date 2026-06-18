@@ -72,6 +72,11 @@ export default function GuidePage() {
         ))}
 
         <div style={{ borderTop: '1px solid #DBDBDB', paddingTop: 24, marginTop: 40 }}>
+          <p style={{ fontSize: 13, color: '#737373' }}>より詳しい使い方は各マニュアルをご覧ください。</p>
+          <div style={{ marginTop: 16, display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 20 }}>
+            <Link href="/manual/user" style={{ fontSize: 13, color: 'white', textDecoration: 'none', background: 'linear-gradient(45deg,#F77737,#E1306C,#833AB4,#5851DB)', borderRadius: 8, padding: '8px 20px', fontWeight: 700 }}>ユーザーマニュアル →</Link>
+            <Link href="/manual/salon" style={{ fontSize: 13, color: 'white', textDecoration: 'none', background: 'linear-gradient(45deg,#F77737,#E1306C,#833AB4,#5851DB)', borderRadius: 8, padding: '8px 20px', fontWeight: 700 }}>サロンマニュアル →</Link>
+          </div>
           <p style={{ fontSize: 13, color: '#737373' }}>その他のご不明点はメールにてお問い合わせください。</p>
           <p style={{ fontSize: 13, color: '#737373', marginTop: 4 }}>お問い合わせ：officenakamula@gmail.com</p>
         </div>
@@ -82,6 +87,8 @@ export default function GuidePage() {
           <Link href="/terms" style={{ color: '#777', textDecoration: 'none', margin: '0 12px' }}>利用規約</Link>
           <Link href="/privacy" style={{ color: '#777', textDecoration: 'none', margin: '0 12px' }}>プライバシーポリシー</Link>
           <Link href="/guide" style={{ color: '#777', textDecoration: 'none', margin: '0 12px' }}>ご利用ガイド</Link>
+          <Link href="/manual/user" style={{ color: '#777', textDecoration: 'none', margin: '0 12px' }}>ユーザーマニュアル</Link>
+          <Link href="/manual/salon" style={{ color: '#777', textDecoration: 'none', margin: '0 12px' }}>サロンマニュアル</Link>
         </div>
         <div style={{ fontSize: 11, color: '#555' }}>© 2026 Salon de Beauty. All rights reserved.</div>
       </footer>
