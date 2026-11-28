@@ -71,7 +71,7 @@ function DashboardContent() {
         business_hours_start: '10:00',
         business_hours_end: '20:00',
         booking_deadline_hours: 24,
-        use_prepayment: true,
+        use_prepayment: false,
     })
     const [menuForm, setMenuForm] = useState({ name: '', price: '', duration: '', description: '', is_first_visit: false })
     const [editingMenuId, setEditingMenuId] = useState<string | null>(null)
@@ -125,7 +125,7 @@ function DashboardContent() {
                 business_hours_start: salonData.business_hours_start || '10:00',
                 business_hours_end: salonData.business_hours_end || '20:00',
                 booking_deadline_hours: salonData.booking_deadline_hours ?? 24,
-                use_prepayment: salonData.use_prepayment ?? true,
+                use_prepayment: salonData.use_prepayment ?? false,
             })
             const { data: menuData } = await supabase.from('menus').select('*').eq('salon_id', salonData.id)
             setMenus(menuData || [])
