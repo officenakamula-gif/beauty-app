@@ -245,7 +245,7 @@ function DashboardContent() {
             if (error) { alert('エラー: ' + error.message); setSaving(false); return }
             alert('更新しました')
         } else {
-            const { data, error } = await supabase.from('salons').insert({ ...payload, owner_id: user.id, is_active: true }).select().single()
+            const { data, error } = await supabase.from('salons').insert({ ...payload, owner_id: user.id, is_active: false, status: 'pending' }).select().single()
             if (error) { alert('エラー: ' + error.message); setSaving(false); return }
             setSalon(data)
             alert('サロンを登録しました')
