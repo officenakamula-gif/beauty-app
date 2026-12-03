@@ -9,6 +9,18 @@ import { sendEmail } from '@/lib/email'
 
 const grad = 'linear-gradient(45deg,#F77737,#E1306C,#833AB4,#5851DB)'
 const gradText: any = { background: grad, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }
+// 'YYYY-MM' から、その月の日本時間での開始・終了（翌月1日0時）を作る
+const monthRangeJST = (month: string) => {
+  const [year, mon] = month.split('-').map(Number)
+  const nextYear = mon === 12 ? year + 1 : year
+  const nextMon = mon === 12 ? 1 : mon + 1
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return {
+    from: `${year}-${pad(mon)}-01T00:00:00+09:00`,
+    to: `${nextYear}-${pad(nextMon)}-01T00:00:00+09:00`,
+  }
+}
+
 const card: any = { background: 'white', borderRadius: 16, border: '1px solid #DBDBDB', padding: 24, marginBottom: 16 }
 const inputStyle: any = { width: '100%', border: '1.5px solid #DBDBDB', borderRadius: 10, padding: '10px 14px', fontSize: 13, fontFamily: 'inherit', outline: 'none', color: '#111', background: '#FAFAFA' }
 const labelStyle: any = { fontSize: 12, fontWeight: 700, color: '#737373', display: 'block', marginBottom: 6 }
@@ -175,17 +187,15 @@ export default function AdminPage() {
   const fetchPayouts = async (month: string) => {
     const reqId = ++payoutReqId.current
     setPayoutLoading(true)
-    const [year, mon] = month.split('-').map(Number)
-    const from = new Date(year, mon - 1, 1).toISOString()
-    const to = new Date(year, mon, 1).toISOString()
+    const { from, to } = monthRangeJST(month)
 
-    // 対象月にcompletedになった予約を取得
+    // 予約日（施術日）が対象月で、完了になっている予約を取得（完了前の予約は含めない）
     const { data: resData } = await supabase
       .from('reservations')
       .select('*, salons(id, name, phone), menus(price)')
       .eq('status', 'completed')
-      .gte('completed_at', from)
-      .lt('completed_at', to)
+      .gte('reserved_at', from)
+      .lt('reserved_at', to)
 
     if (reqId !== payoutReqId.current) return
     if (!resData) { setPayoutData([]); setPayoutLoading(false); return }
@@ -225,17 +235,15 @@ export default function AdminPage() {
 
   const markAsPaidOut = async (salonId: string, month: string) => {
     if (!confirm('この月の振込を完了済みにしますか？')) return
-    const [year, mon] = month.split('-').map(Number)
-    const from = new Date(year, mon - 1, 1).toISOString()
-    const to = new Date(year, mon, 1).toISOString()
+    const { from, to } = monthRangeJST(month)
 
     await supabase
       .from('reservations')
       .update({ is_paid_out: true })
       .eq('salon_id', salonId)
       .eq('status', 'completed')
-      .gte('completed_at', from)
-      .lt('completed_at', to)
+      .gte('reserved_at', from)
+      .lt('reserved_at', to)
       .eq('is_paid_out', false)
 
     await fetchPayouts(month)

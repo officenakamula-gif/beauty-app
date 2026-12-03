@@ -617,9 +617,9 @@ function DashboardContent() {
             .select('*, menus(name, price, duration), stylists(name)')
             .eq('salon_id', salon.id)
             .eq('status', 'completed')
-            .gte('completed_at', from)
-            .lt('completed_at', to)
-            .order('completed_at', { ascending: true })
+            .gte('reserved_at', from)
+            .lt('reserved_at', to)
+            .order('reserved_at', { ascending: true })
 
         if (!data || data.length === 0) { notify('該当月の売上データがありません'); return }
 
@@ -646,7 +646,7 @@ function DashboardContent() {
         const rows = data.map((r: any) => {
             const price = r.menus?.price || 0
             return [
-                new Date(new Date(r.completed_at).getTime() + 9 * 60 * 60 * 1000).toISOString().split('T')[0].replace(/-/g, '/'),
+                new Date(new Date(r.reserved_at).getTime() + 9 * 60 * 60 * 1000).toISOString().split('T')[0].replace(/-/g, '/'),
                 r.menus?.name || '',
                 r.stylists?.name || '指名なし',
                 price,
@@ -1385,10 +1385,10 @@ function DashboardContent() {
                         const d = new Date(now.getFullYear(), now.getMonth() - (5 - i), 1)
                         return { year: d.getFullYear(), month: d.getMonth() + 1, label: `${d.getMonth() + 1}月` }
                     })
-                    const completedRes = reservations.filter((r: any) => r.status === 'completed' && r.completed_at)
+                    const completedRes = reservations.filter((r: any) => r.status === 'completed' && r.reserved_at)
                     const monthlyData = months.map(m => {
                         const filtered = completedRes.filter((r: any) => {
-                            const d = new Date(new Date(r.completed_at).getTime() + 9 * 60 * 60 * 1000)
+                            const d = new Date(new Date(r.reserved_at).getTime() + 9 * 60 * 60 * 1000)
                             return d.getUTCFullYear() === m.year && d.getUTCMonth() + 1 === m.month
                         })
                         return { label: m.label, count: filtered.length, sales: filtered.reduce((sum: number, r: any) => sum + (r.menus?.price || 0), 0) }
