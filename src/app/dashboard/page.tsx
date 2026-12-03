@@ -1,5 +1,6 @@
 'use client'
 export const dynamic = 'force-dynamic'
+import { OPERATOR_NAME, SERVICE_NAME, CONTACT_EMAIL } from '@/lib/legal'
 import { useEffect, useState, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -633,8 +634,8 @@ function DashboardContent() {
         const payDueDate = `${nextYear}年${mon === 12 ? 1 : mon + 1}月${payLastDay}日`
 
         const issuerBlock = [
-            ['発行者', 'Salon de Beauty'],
-            ['連絡先', 'officenakamula@gmail.com'],
+            ['発行者', `${OPERATOR_NAME}（${SERVICE_NAME}）`],
+            ['連絡先', CONTACT_EMAIL],
             ['発行日', issueDate],
             ['対象期間', period],
             ['サロン名', salon.name || ''],

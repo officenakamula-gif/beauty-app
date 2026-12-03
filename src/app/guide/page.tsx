@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { CONTACT_EMAIL } from '@/lib/legal'
 
 const grad = 'linear-gradient(45deg,#F77737,#E1306C,#833AB4,#5851DB)'
 const gradText: any = { background: grad, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }
@@ -78,7 +79,7 @@ export default function GuidePage() {
             <Link href="/manual/salon" style={{ fontSize: 13, color: 'white', textDecoration: 'none', background: 'linear-gradient(45deg,#F77737,#E1306C,#833AB4,#5851DB)', borderRadius: 8, padding: '8px 20px', fontWeight: 700 }}>サロンマニュアル →</Link>
           </div>
           <p style={{ fontSize: 13, color: '#737373' }}>その他のご不明点はメールにてお問い合わせください。</p>
-          <p style={{ fontSize: 13, color: '#737373', marginTop: 4 }}>お問い合わせ：officenakamula@gmail.com</p>
+          <p style={{ fontSize: 13, color: '#737373', marginTop: 4 }}>お問い合わせ：{CONTACT_EMAIL}</p>
         </div>
       </div>
 
