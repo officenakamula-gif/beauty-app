@@ -1,6 +1,6 @@
 'use client'
 export const dynamic = 'force-dynamic'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -154,7 +154,11 @@ export default function AdminPage() {
     alert('却下しました。サロンオーナーに通知メールを送信しました。')
   }
 
+  // 月を素早く切り替えたとき、古い取得結果が新しい結果を上書きしないようにする
+  const payoutReqId = useRef(0)
+
   const fetchPayouts = async (month: string) => {
+    const reqId = ++payoutReqId.current
     setPayoutLoading(true)
     const [year, mon] = month.split('-').map(Number)
     const from = new Date(year, mon - 1, 1).toISOString()
@@ -168,6 +172,7 @@ export default function AdminPage() {
       .gte('completed_at', from)
       .lt('completed_at', to)
 
+    if (reqId !== payoutReqId.current) return
     if (!resData) { setPayoutData([]); setPayoutLoading(false); return }
 
     // 振込先口座は別テーブルから取得（管理者のみ閲覧可）
@@ -176,6 +181,7 @@ export default function AdminPage() {
       ? await supabase.from('salon_bank_accounts').select('*').in('salon_id', payoutSalonIds)
       : { data: [] as any[] }
     const bankMap: Record<string, any> = {}
+    if (reqId !== payoutReqId.current) return
     for (const b of banks || []) bankMap[b.salon_id] = b
     for (const res of resData as any[]) {
       if (res.salons) res.salons = { ...res.salons, ...(bankMap[res.salon_id] || {}) }
@@ -483,7 +489,7 @@ export default function AdminPage() {
             </div>
             <div style={card}>
               <div style={{ fontSize: 12, fontWeight: 700, color: '#737373', marginBottom: 16, paddingBottom: 12, borderBottom: '1px solid #DBDBDB' }}>
-                ユーザー一覧（{filteredUsers.length}件）
+                アカウント一覧（{filteredUsers.length}件：ユーザー {filteredUsers.filter(u => u.role === 'user').length}・サロン {filteredUsers.filter(u => u.role === 'salon').length}）
               </div>
               {filteredUsers.length === 0 ? (
                 <div style={{ textAlign: 'center', color: '#737373', fontSize: 13, padding: '20px 0' }}>ユーザーがいません</div>
