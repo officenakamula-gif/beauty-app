@@ -1,8 +1,15 @@
+import { supabase } from '@/lib/supabase'
+
 export const sendEmail = async (to: string, subject: string, html: string) => {
   try {
+    const { data: { session } } = await supabase.auth.getSession()
+    if (!session) return
     await fetch('/api/send-email', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${session.access_token}`,
+      },
       body: JSON.stringify({ to, subject, html }),
     })
   } catch (err) {

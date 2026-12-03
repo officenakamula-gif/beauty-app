@@ -28,7 +28,11 @@ export async function GET(request: Request) {
     // ログイン後のroleに応じてリダイレクト
     const { data: { user } } = await supabase.auth.getUser()
     if (user) {
-      const { data: prof } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+      const { data: prof } = await supabase.from('profiles').select('role, is_deleted').eq('id', user.id).single()
+      if (prof?.is_deleted) {
+        await supabase.auth.signOut()
+        return NextResponse.redirect(new URL('/auth', requestUrl.origin))
+      }
       if (prof?.role === 'admin') return NextResponse.redirect(new URL('/admin', requestUrl.origin))
       if (prof?.role === 'salon') return NextResponse.redirect(new URL('/dashboard', requestUrl.origin))
     }
