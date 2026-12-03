@@ -125,7 +125,11 @@ function AuthContent() {
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password })
         if (error) throw error
-        const { data: prof } = await supabase.from('profiles').select('role').eq('id', data.user.id).single()
+        const { data: prof } = await supabase.from('profiles').select('role, is_deleted').eq('id', data.user.id).single()
+        if (prof?.is_deleted) {
+          await supabase.auth.signOut()
+          throw new Error('このアカウントは退会済みのためログインできません。')
+        }
         if (prof?.role === 'admin') router.push('/admin')
         else if (prof?.role === 'salon') router.push('/dashboard')
         else router.push(redirectTo)
