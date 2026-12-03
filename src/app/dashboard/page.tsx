@@ -1,6 +1,7 @@
 'use client'
 export const dynamic = 'force-dynamic'
 import { notify } from '@/lib/notify'
+import { calcPayout } from '@/lib/payout'
 import { notifyReservationEvent } from '@/lib/email'
 import { OPERATOR_NAME, SERVICE_NAME, CONTACT_EMAIL } from '@/lib/legal'
 import { useEffect, useState, useRef } from 'react'
@@ -625,14 +626,12 @@ function DashboardContent() {
             .select('*, menus(name, price, duration), stylists(name)')
             .eq('salon_id', salon.id)
             .eq('status', 'completed')
+            .eq('payment_status', 'captured')
             .gte('reserved_at', from)
             .lt('reserved_at', to)
             .order('reserved_at', { ascending: true })
 
-        if (!data || data.length === 0) { notify('該当月の売上データがありません'); return }
-
-        const fee = 0.05
-        const transferFee = 330
+        if (!data || data.length === 0) { notify('該当月の精算対象（オンライン決済済みの完了予約）がありません'); return }
 
         const todayJST = new Date(new Date().getTime() + 9 * 60 * 60 * 1000)
         const issueDate = todayJST.toISOString().split('T')[0].replace(/-/g, '/').replace(/(\d{4})\/(\d{2})\/(\d{2})/, '$1年$2月$3日')
@@ -662,8 +661,7 @@ function DashboardContent() {
         })
 
         const totalSales = data.reduce((sum: number, r: any) => sum + (r.menus?.price || 0), 0)
-        const totalFee = Math.floor(totalSales * fee)
-        const payout = totalSales - totalFee - transferFee
+        const { fee: totalFee, transferFee, payout } = calcPayout(totalSales)
 
         const summary = [
             [],
