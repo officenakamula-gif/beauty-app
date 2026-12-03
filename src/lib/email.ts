@@ -1,10 +1,10 @@
 import { supabase } from '@/lib/supabase'
 
-const postEmail = async (payload: { to?: string; salonId?: string; subject: string; html: string }) => {
+const postEmail = async (payload: { to?: string; salonId?: string; subject: string; html: string }): Promise<boolean> => {
   try {
     const { data: { session } } = await supabase.auth.getSession()
-    if (!session) return
-    await fetch('/api/send-email', {
+    if (!session) return false
+    const res = await fetch('/api/send-email', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -12,8 +12,10 @@ const postEmail = async (payload: { to?: string; salonId?: string; subject: stri
       },
       body: JSON.stringify(payload),
     })
+    return res.ok
   } catch (err) {
     console.error('メール送信失敗:', err)
+    return false
   }
 }
 

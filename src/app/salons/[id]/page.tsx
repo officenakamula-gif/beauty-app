@@ -1,5 +1,6 @@
 'use client'
 export const dynamic = 'force-dynamic'
+import { notify } from '@/lib/notify'
 import { useEffect, useState, useMemo } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useParams, useRouter } from 'next/navigation'
@@ -239,30 +240,30 @@ export default function SalonDetailPage() {
 
   // ─── 予約申請（事前決済対応版）───────────────────────────────────────
   const makeReservation = async () => {
-    if (isBlocked) { alert('このサロンへの予約はできません。'); return }
+    if (isBlocked) { notify('このサロンへの予約はできません。'); return }
     if (!user) { router.push(`/auth?redirect=/salons/${id}`); return }
 
     if (selectedMenu?.is_first_visit) {
       const { count } = await supabase.from('reservations').select('id', { count: 'exact', head: true }).eq('user_id', user.id).eq('salon_id', id).eq('status', 'completed')
-      if ((count ?? 0) > 0) { alert('このメニューは初回限定です。2回目以降のご来店には適用できません。'); return }
+      if ((count ?? 0) > 0) { notify('このメニューは初回限定です。2回目以降のご来店には適用できません。'); return }
     }
 
     setBookingLoading(true)
     const slotDate = new Date(`${selectedDate}T${selectedTime}:00+09:00`)
     const now = new Date()
     if ((slotDate.getTime() - now.getTime()) / (1000 * 60 * 60) < deadlineHours) {
-      alert(`この時間帯は受付終了しました（${deadlineHours}時間前以降は予約できません）`)
+      notify(`この時間帯は受付終了しました（${deadlineHours}時間前以降は予約できません）`)
       setBookingLoading(false); return
     }
     const reservedAt = `${selectedDate}T${selectedTime}:00+09:00`
 
     const { data: userDup } = await supabase.from('reservations').select('id').eq('user_id', user.id).eq('salon_id', id).eq('reserved_at', reservedAt).in('status', ['pending', 'confirmed']).maybeSingle()
-    if (userDup) { alert('この日時はすでに予約済みです。'); setBookingLoading(false); return }
+    if (userDup) { notify('この日時はすでに予約済みです。'); setBookingLoading(false); return }
 
     if (selectedStylist?.id) {
       const endTime = new Date(new Date(reservedAt).getTime() + selectedMenu.duration * 60 * 1000).toISOString()
       const { data: stylistDup } = await supabase.from('reservations').select('id, reserved_at, menus(duration)').eq('stylist_id', selectedStylist.id).in('status', ['pending', 'confirmed']).gte('reserved_at', reservedAt).lt('reserved_at', endTime).maybeSingle()
-      if (stylistDup) { alert('この時間帯はスタイリストの予約が埋まっています。別の時間をお選びください。'); setBookingLoading(false); return }
+      if (stylistDup) { notify('この時間帯はスタイリストの予約が埋まっています。別の時間をお選びください。'); setBookingLoading(false); return }
     }
 
     // リクエスト写真アップロード
@@ -285,7 +286,7 @@ export default function SalonDetailPage() {
       stylist_id: selectedStylist?.id || null, reserved_at: reservedAt,
       request_image_url: requestImageUrl,
     }).select().single()
-    if (error || !newRes) { alert('予約失敗: ' + (error?.message || '')); setBookingLoading(false); return }
+    if (error || !newRes) { notify('予約失敗: ' + (error?.message || '')); setBookingLoading(false); return }
 
     // 事前決済：PaymentIntent作成（オーソリ仮押さえ）
     // Stripe Elementsは別途実装予定のため、今はIntentの作成のみ
@@ -310,7 +311,7 @@ export default function SalonDetailPage() {
     await sendEmail(user.email!, ...Object.values(emailTemplates.reservationPending(salon.name, selectedMenu.name, dateStr)) as [string, string])
     await sendEmailToSalonOwner(salon.id, ...Object.values(emailTemplates.newReservation(user.email!, selectedMenu.name, dateStr)) as [string, string])
     setBookingLoading(false)
-    alert('✅ 予約申請しました！')
+    notify('✅ 予約申請しました！')
     router.push('/mypage')
   }
 

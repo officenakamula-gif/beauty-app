@@ -1,5 +1,6 @@
 'use client'
 export const dynamic = 'force-dynamic'
+import { notify } from '@/lib/notify'
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
@@ -70,10 +71,10 @@ export default function MyPage() {
         deleted_at: new Date().toISOString(),
       }).eq('id', user.id)
       await supabase.auth.signOut()
-      alert('退会処理が完了しました。ご利用ありがとうございました。')
+      notify('退会処理が完了しました。ご利用ありがとうございました。')
       router.push('/')
     } catch (err: any) {
-      alert('エラーが発生しました: ' + err.message)
+      notify('エラーが発生しました: ' + err.message)
       setWithdrawing(false)
     }
   }
@@ -108,7 +109,7 @@ export default function MyPage() {
           <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.253 5.622 5.911-5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
           Xでシェア
         </a>
-        <button onClick={() => { navigator.clipboard.writeText(shareText); alert('コピーしました！インスタグラムに貼り付けてシェアしてください。') }}
+        <button onClick={() => { navigator.clipboard.writeText(shareText); notify('コピーしました！インスタグラムに貼り付けてシェアしてください。') }}
           style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 700, padding: '7px 16px', borderRadius: 8, background: 'linear-gradient(45deg,#F77737,#E1306C,#833AB4)', color: 'white', border: 'none', cursor: 'pointer', fontFamily: 'inherit' }}>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="5" ry="5" stroke="white" strokeWidth="2"/><circle cx="12" cy="12" r="5" stroke="white" strokeWidth="2"/><circle cx="17.5" cy="6.5" r="1.5" fill="white"/></svg>
           インスタ用コピー

@@ -1,5 +1,6 @@
 'use client'
 export const dynamic = 'force-dynamic'
+import { notify } from '@/lib/notify'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -27,12 +28,12 @@ export default function ResetPasswordPage() {
   }, [])
 
   const handleSubmit = async () => {
-    if (password.length < 8) { alert('パスワードは8文字以上で入力してください'); return }
-    if (password !== confirm) { alert('パスワードが一致しません'); return }
+    if (password.length < 8) { notify('パスワードは8文字以上で入力してください'); return }
+    if (password !== confirm) { notify('パスワードが一致しません'); return }
     setLoading(true)
     const { error } = await supabase.auth.updateUser({ password })
     setLoading(false)
-    if (error) { alert('パスワードを変更できませんでした。もう一度メールからやり直してください。'); return }
+    if (error) { notify('パスワードを変更できませんでした。もう一度メールからやり直してください。'); return }
     setDone(true)
     await supabase.auth.signOut()
     setTimeout(() => router.push('/auth'), 2500)

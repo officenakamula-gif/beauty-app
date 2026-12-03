@@ -1,5 +1,6 @@
 'use client'
 export const dynamic = 'force-dynamic'
+import { notify } from '@/lib/notify'
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import Link from 'next/link'
@@ -69,7 +70,7 @@ export default function HomePage() {
       setUser(data.user)
       if (prof?.role === 'salon') router.push('/dashboard')
     } catch (err: any) {
-      alert(err.message)
+      notify(err.message)
     }
     setLoginLoading(false)
   }
