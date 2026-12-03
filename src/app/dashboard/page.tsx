@@ -109,15 +109,16 @@ function DashboardContent() {
         const { data: salonData } = await supabase.from('salons').select('*').eq('owner_id', user.id).maybeSingle()
         if (salonData) {
             setSalon(salonData)
+            const { data: bank } = await supabase.from('salon_bank_accounts').select('*').eq('salon_id', salonData.id).maybeSingle()
             const pref = findPrefForArea(salonData.area)
             setSalonForm({
                 name: salonData.name || '', genre: salonData.genre || 'ヘアサロン', sub_genre: salonData.sub_genre || '', prefecture: pref,
                 area: salonData.area || '', address: salonData.address || '',
                 nearest_station: salonData.nearest_station || '', description: salonData.description || '',
                 phone: salonData.phone || '', slot_interval: salonData.slot_interval || 30,
-                bank_name: salonData.bank_name || '', bank_branch: salonData.bank_branch || '',
-                bank_account_type: salonData.bank_account_type || 'savings',
-                bank_account_number: salonData.bank_account_number || '', bank_account_name: salonData.bank_account_name || '',
+                bank_name: bank?.bank_name || '', bank_branch: bank?.bank_branch || '',
+                bank_account_type: bank?.bank_account_type || 'savings',
+                bank_account_number: bank?.bank_account_number || '', bank_account_name: bank?.bank_account_name || '',
                 parking: !!salonData.parking,
                 payment_methods: salonData.payment_methods || [],
                 payment_other: salonData.payment_other || '',
@@ -240,14 +241,31 @@ function DashboardContent() {
             booking_deadline_hours: salonForm.booking_deadline_hours,
             use_prepayment: salonForm.use_prepayment,
         }
+        // 振込先口座は別テーブル（オーナー本人と管理者のみ閲覧可）に保存する
+        const saveBank = async (salonId: string) => {
+            const f = salonForm
+            if (!f.bank_name && !f.bank_branch && !f.bank_account_number && !f.bank_account_name) return null
+            const { error } = await supabase.from('salon_bank_accounts').upsert({
+                salon_id: salonId,
+                bank_name: f.bank_name || null, bank_branch: f.bank_branch || null,
+                bank_account_type: f.bank_account_type || 'savings',
+                bank_account_number: f.bank_account_number || null, bank_account_name: f.bank_account_name || null,
+                updated_at: new Date().toISOString(),
+            }, { onConflict: 'salon_id' })
+            return error
+        }
         if (salon) {
             const { error } = await supabase.from('salons').update(payload).eq('id', salon.id)
             if (error) { alert('エラー: ' + error.message); setSaving(false); return }
+            const bankError = await saveBank(salon.id)
+            if (bankError) { alert('口座情報の保存に失敗しました: ' + bankError.message); setSaving(false); return }
             alert('更新しました')
         } else {
             const { data, error } = await supabase.from('salons').insert({ ...payload, owner_id: user.id, is_active: false, status: 'pending' }).select().single()
             if (error) { alert('エラー: ' + error.message); setSaving(false); return }
             setSalon(data)
+            const bankError = await saveBank(data.id)
+            if (bankError) { alert('口座情報の保存に失敗しました: ' + bankError.message); setSaving(false); return }
             alert('サロンを登録しました')
         }
         setSaving(false); init()

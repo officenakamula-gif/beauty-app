@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { sendEmail, emailTemplates } from '@/lib/email'
+import { sendEmail, sendEmailToSalonOwner, emailTemplates } from '@/lib/email'
 
 export default function MyPage() {
   const router = useRouter()
@@ -53,11 +53,8 @@ export default function MyPage() {
     )
 
     // サロンオーナーにキャンセル通知メール
-    const { data: ownerProf } = await supabase
-      .from('profiles').select('username').eq('id', res.salons?.owner_id).single()
-    const ownerEmail = ownerProf?.username || ''
-    if (ownerEmail) await sendEmail(
-      ownerEmail,
+    if (res.salon_id) await sendEmailToSalonOwner(
+      res.salon_id,
       ...Object.values(emailTemplates.salonReservationCancelled(user?.email || '', menuName, dateStr, 'user')) as [string, string]
     )
   }

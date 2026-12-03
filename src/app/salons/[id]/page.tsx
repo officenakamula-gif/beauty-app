@@ -4,7 +4,7 @@ import { useEffect, useState, useMemo } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useParams, useRouter } from 'next/navigation'
 import BlockButton from '@/components/BlockButton'
-import { sendEmail, emailTemplates } from '@/lib/email'
+import { sendEmail, sendEmailToSalonOwner, emailTemplates } from '@/lib/email'
 import { DAY_NAMES, getAvailableSlotsV2, getAllSlotsV2, SalonException, StylistBlock } from '@/lib/availability'
 import Link from 'next/link'
 
@@ -308,10 +308,7 @@ export default function SalonDetailPage() {
 
     const dateStr = `${selectedDate} ${selectedTime}`
     await sendEmail(user.email!, ...Object.values(emailTemplates.reservationPending(salon.name, selectedMenu.name, dateStr)) as [string, string])
-    const { data: ownerProfile } = await supabase.from('profiles').select('username').eq('id', salon.owner_id).single()
-    if (ownerProfile?.username) {
-      await sendEmail(ownerProfile.username, ...Object.values(emailTemplates.newReservation(user.email!, selectedMenu.name, dateStr)) as [string, string])
-    }
+    await sendEmailToSalonOwner(salon.id, ...Object.values(emailTemplates.newReservation(user.email!, selectedMenu.name, dateStr)) as [string, string])
     setBookingLoading(false)
     alert('✅ 予約申請しました！')
     router.push('/mypage')

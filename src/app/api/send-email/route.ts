@@ -20,29 +20,35 @@ export async function POST(request: Request) {
   const user = authData?.user
   if (authError || !user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  // 2. 入力チェック
-  let body: { to?: unknown; subject?: unknown; html?: unknown }
+  // 2. 入力チェック（宛先は to か salonId のどちらか）
+  let body: { to?: unknown; salonId?: unknown; subject?: unknown; html?: unknown }
   try { body = await request.json() } catch { return NextResponse.json({ error: 'Bad request' }, { status: 400 }) }
-  const { to, subject, html } = body
-  if (typeof to !== 'string' || !EMAIL_RE.test(to) ||
-      typeof subject !== 'string' || !subject || subject.length > MAX_SUBJECT ||
+  const { subject, html, salonId } = body
+  let to = body.to
+  if (typeof subject !== 'string' || !subject || subject.length > MAX_SUBJECT ||
       typeof html !== 'string' || !html || html.length > MAX_HTML) {
     return NextResponse.json({ error: 'Bad request' }, { status: 400 })
   }
 
-  // 3. 宛先の制限（管理者は任意、それ以外は「自分」か「サロン」宛のみ）
+  // 3. 宛先の決定と制限
   const { data: me } = await supabase.from('profiles').select('role').eq('id', user.id).single()
   const isAdmin = me?.role === 'admin'
-  if (!isAdmin) {
-    const toLower = to.toLowerCase()
-    const isSelf = user.email?.toLowerCase() === toLower
-    let isSalon = false
-    if (!isSelf) {
-      const { data: target } = await supabase
-        .from('profiles').select('role').ilike('username', toLower).maybeSingle()
-      isSalon = target?.role === 'salon'
-    }
-    if (!isSelf && !isSalon) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+
+  if (typeof salonId === 'string') {
+    // サロンのオーナー宛（オーナーのアドレスはサーバー側でのみ参照し、画面には返さない）
+    const { data: salon } = await supabase.from('salons').select('owner_id').eq('id', salonId).single()
+    if (!salon) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+    const { data: owner } = await supabase
+      .from('profiles').select('username, is_deleted').eq('id', salon.owner_id).single()
+    if (!owner?.username || owner.is_deleted) return NextResponse.json({ skipped: true })
+    to = owner.username
+  }
+
+  if (typeof to !== 'string' || !EMAIL_RE.test(to)) {
+    return NextResponse.json({ error: 'Bad request' }, { status: 400 })
+  }
+  if (!isAdmin && typeof salonId !== 'string' && user.email?.toLowerCase() !== to.toLowerCase()) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
   // 4. 送信

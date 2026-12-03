@@ -163,12 +163,23 @@ export default function AdminPage() {
     // 対象月にcompletedになった予約を取得
     const { data: resData } = await supabase
       .from('reservations')
-      .select('*, salons(id, name, phone, bank_name, bank_branch, bank_account_type, bank_account_number, bank_account_name), menus(price)')
+      .select('*, salons(id, name, phone), menus(price)')
       .eq('status', 'completed')
       .gte('completed_at', from)
       .lt('completed_at', to)
 
     if (!resData) { setPayoutData([]); setPayoutLoading(false); return }
+
+    // 振込先口座は別テーブルから取得（管理者のみ閲覧可）
+    const payoutSalonIds = [...new Set(resData.map((r: any) => r.salon_id))]
+    const { data: banks } = payoutSalonIds.length
+      ? await supabase.from('salon_bank_accounts').select('*').in('salon_id', payoutSalonIds)
+      : { data: [] as any[] }
+    const bankMap: Record<string, any> = {}
+    for (const b of banks || []) bankMap[b.salon_id] = b
+    for (const res of resData as any[]) {
+      if (res.salons) res.salons = { ...res.salons, ...(bankMap[res.salon_id] || {}) }
+    }
 
     // サロンごとに集計
     const salonMap: Record<string, any> = {}
