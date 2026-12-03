@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabase'
 
-export const sendEmail = async (to: string, subject: string, html: string) => {
+const postEmail = async (payload: { to?: string; salonId?: string; subject: string; html: string }) => {
   try {
     const { data: { session } } = await supabase.auth.getSession()
     if (!session) return
@@ -10,12 +10,20 @@ export const sendEmail = async (to: string, subject: string, html: string) => {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${session.access_token}`,
       },
-      body: JSON.stringify({ to, subject, html }),
+      body: JSON.stringify(payload),
     })
   } catch (err) {
     console.error('メール送信失敗:', err)
   }
 }
+
+// 宛先アドレスを指定して送信（自分宛、または管理者のみ）
+export const sendEmail = (to: string, subject: string, html: string) =>
+  postEmail({ to, subject, html })
+
+// サロンのオーナー宛に送信（宛先アドレスはサーバー側で解決）
+export const sendEmailToSalonOwner = (salonId: string, subject: string, html: string) =>
+  postEmail({ salonId, subject, html })
 
 export const emailTemplates = {
   // ユーザー → 予約申請確認

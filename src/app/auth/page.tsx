@@ -75,6 +75,11 @@ function AuthContent() {
               role,
               full_name: role === 'user' ? fullName : representativeName,
               salon_name: role === 'salon' ? salonName : null,
+              phone: role === 'user' ? (phone || null) : null,
+              display_name: role === 'user' ? (displayName || null) : null,
+              representative_name: role === 'salon' ? representativeName : null,
+              business_type: role === 'salon' ? businessType : null,
+              salon_phone: role === 'salon' ? salonPhone : null,
             }
           }
         })
