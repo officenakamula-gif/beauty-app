@@ -41,6 +41,16 @@ function AuthContent() {
     })
   }
 
+  const handleForgotPassword = async () => {
+    if (!email) { alert('パスワードを再設定するメールアドレスを入力してください'); return }
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/reset-password`,
+    })
+    if (error) { alert('送信に失敗しました。時間をおいて再度お試しください。'); return }
+    // アドレスの登録有無は伏せて、常に同じ文言を表示する
+    alert('パスワード再設定用のメールを送信しました。\nメールが届かない場合は、迷惑メールフォルダもご確認ください。')
+  }
+
   const handleSubmit = async () => {
     if (!email || !password) { alert('メールアドレスとパスワードを入力してください'); return }
 
@@ -303,6 +313,15 @@ function AuthContent() {
               style={{ width: '100%', background: 'linear-gradient(45deg,#F77737,#E1306C,#833AB4,#5851DB)', color: 'white', border: 'none', padding: 13, borderRadius: 10, fontSize: 14, fontWeight: 700, cursor: loading ? 'not-allowed' : 'pointer', fontFamily: 'inherit', opacity: loading ? 0.6 : 1 }}>
               {loading ? '処理中...' : mode === 'login' ? 'ログイン' : role === 'salon' ? '掲載を申請する' : '登録する'}
             </button>
+
+            {mode === 'login' && (
+              <div style={{ textAlign: 'center', marginTop: 12 }}>
+                <button type="button" onClick={handleForgotPassword}
+                  style={{ background: 'none', border: 'none', color: '#E1306C', fontSize: 12, cursor: 'pointer', fontFamily: 'inherit', textDecoration: 'underline' }}>
+                  パスワードを忘れた方
+                </button>
+              </div>
+            )}
 
             {/* Googleログイン（ユーザーのみ） */}
             {(mode === 'login' || role === 'user') && (
