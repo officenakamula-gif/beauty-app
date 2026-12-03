@@ -1,6 +1,7 @@
 'use client'
 export const dynamic = 'force-dynamic'
 import { notify } from '@/lib/notify'
+import { calcPayout } from '@/lib/payout'
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
@@ -189,11 +190,13 @@ export default function AdminPage() {
     setPayoutLoading(true)
     const { from, to } = monthRangeJST(month)
 
-    // 予約日（施術日）が対象月で、完了になっている予約を取得（完了前の予約は含めない）
+    // 予約日（施術日）が対象月で、完了になっていて、オンライン決済済み（運営が代金を受領した）の予約を取得
+    // 現地払いの予約は、サロンが直接受け取っているため、振込の対象に含めない
     const { data: resData } = await supabase
       .from('reservations')
       .select('*, salons(id, name, phone), menus(price)')
       .eq('status', 'completed')
+      .eq('payment_status', 'captured')
       .gte('reserved_at', from)
       .lt('reserved_at', to)
 
@@ -242,6 +245,7 @@ export default function AdminPage() {
       .update({ is_paid_out: true })
       .eq('salon_id', salonId)
       .eq('status', 'completed')
+      .eq('payment_status', 'captured')
       .gte('reserved_at', from)
       .lt('reserved_at', to)
       .eq('is_paid_out', false)
@@ -639,11 +643,10 @@ export default function AdminPage() {
               <div style={{ textAlign: 'center', color: '#737373', padding: '40px 0', fontSize: 13 }}>読み込み中...</div>
             ) : payoutData.length === 0 ? (
               <div style={{ background: 'white', borderRadius: 16, border: '1px solid #DBDBDB', padding: 40, textAlign: 'center', color: '#737373', fontSize: 13 }}>
-                {payoutMonth} の完了予約はありません
+                {payoutMonth} の精算対象（オンライン決済済みの完了予約）はありません
               </div>
             ) : payoutData.map((item: any) => {
-              const fee = Math.floor(item.unpaidAmount * 0.05)
-              const payout = item.unpaidAmount - fee
+              const { fee, transferFee, payout } = calcPayout(item.unpaidAmount)
               const allPaid = item.unpaidAmount === 0
               return (
                 <div key={item.salon?.id} style={{ background: 'white', borderRadius: 16, border: `1px solid ${allPaid ? '#DBDBDB' : '#E1306C33'}`, padding: 24, marginBottom: 12 }}>
@@ -657,7 +660,7 @@ export default function AdminPage() {
                           <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 10px', borderRadius: 100, background: '#FFF8E1', color: '#F57F17' }}>振込待ち</span>
                         )}
                       </div>
-                      <div style={{ fontSize: 12, color: '#737373' }}>完了件数：{item.reservations.length}件　月間売上：¥{item.totalAmount.toLocaleString()}</div>
+                      <div style={{ fontSize: 12, color: '#737373' }}>完了（決済済み）件数：{item.reservations.length}件　月間売上：¥{item.totalAmount.toLocaleString()}</div>
                     </div>
                     {!allPaid && (
                       <button onClick={() => markAsPaidOut(item.salon?.id, payoutMonth)}
@@ -677,6 +680,10 @@ export default function AdminPage() {
                       <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', borderBottom: '1px solid #F2F2F2' }}>
                         <span style={{ color: '#737373' }}>手数料（5%）</span>
                         <span style={{ color: '#C62828' }}>-¥{fee.toLocaleString()}</span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', borderBottom: '1px solid #F2F2F2' }}>
+                        <span style={{ color: '#737373' }}>振込手数料（サロン負担）</span>
+                        <span style={{ color: '#C62828' }}>-¥{transferFee.toLocaleString()}</span>
                       </div>
                       <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0 4px' }}>
                         <span style={{ fontWeight: 700, color: '#111' }}>振込額</span>
