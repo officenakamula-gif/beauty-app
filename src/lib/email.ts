@@ -19,6 +19,23 @@ const postEmail = async (payload: { to?: string; salonId?: string; subject: stri
   }
 }
 
+// 予約の承認・サロン都合のキャンセルを、お客様とサロンに通知（宛先と本文はサーバー側で作る）
+export const notifyReservationEvent = async (reservationId: string, event: 'confirmed' | 'cancelled'): Promise<boolean> => {
+  try {
+    const { data: { session } } = await supabase.auth.getSession()
+    if (!session) return false
+    const res = await fetch('/api/send-email', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session.access_token}` },
+      body: JSON.stringify({ reservationId, event }),
+    })
+    return res.ok
+  } catch (err) {
+    console.error('予約通知メールの送信失敗:', err)
+    return false
+  }
+}
+
 // 宛先アドレスを指定して送信（自分宛、または管理者のみ）
 export const sendEmail = (to: string, subject: string, html: string) =>
   postEmail({ to, subject, html })

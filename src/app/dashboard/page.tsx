@@ -1,6 +1,7 @@
 'use client'
 export const dynamic = 'force-dynamic'
 import { notify } from '@/lib/notify'
+import { notifyReservationEvent } from '@/lib/email'
 import { OPERATOR_NAME, SERVICE_NAME, CONTACT_EMAIL } from '@/lib/legal'
 import { useEffect, useState, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
@@ -509,8 +510,15 @@ function DashboardContent() {
     const updateReservationStatus = async (id: string, status: string) => {
         const updates: any = { status }
         if (status === 'cancelled') updates.cancelled_by = 'salon'
-        await supabase.from('reservations').update(updates).eq('id', id)
+        const { error: updateError } = await supabase.from('reservations').update(updates).eq('id', id)
+        if (updateError) { notify('更新に失敗しました: ' + updateError.message, 'error'); return }
         const res = reservations.find(r => r.id === id)
+        // 承認・キャンセルを、お客様とサロンにメールで通知（失敗しても処理は続ける）
+        if (status === 'confirmed' || status === 'cancelled') {
+            notifyReservationEvent(id, status).then(ok => {
+                if (!ok) notify('予約の更新は完了しましたが、通知メールを送信できませんでした。', 'error')
+            })
+        }
         // confirmed時：カレンダーにイベント追加 + Stripeキャプチャ
         if (status === 'confirmed' && res) {
             await addCalendarEvent(res)
