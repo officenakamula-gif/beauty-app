@@ -1,5 +1,6 @@
 'use client'
 export const dynamic = 'force-dynamic'
+import { notify } from '@/lib/notify'
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
@@ -143,7 +144,7 @@ export default function AdminPage() {
         </div>
       </div>`
     )
-    alert('承認しました。サロンオーナーに通知メールを送信しました。')
+    notify('承認しました。サロンオーナーに通知メールを送信しました。')
   }
 
   const rejectSalon = async (salonId: string, ownerEmail: string, salonName: string) => {
@@ -165,7 +166,7 @@ export default function AdminPage() {
         </div>
       </div>`
     )
-    alert('却下しました。サロンオーナーに通知メールを送信しました。')
+    notify('却下しました。サロンオーナーに通知メールを送信しました。')
   }
 
   // 月を素早く切り替えたとき、古い取得結果が新しい結果を上書きしないようにする
@@ -238,11 +239,11 @@ export default function AdminPage() {
       .eq('is_paid_out', false)
 
     await fetchPayouts(month)
-    alert('振込済みにしました')
+    notify('振込済みにしました')
   }
 
   const sendNotification = async () => {
-    if (!notifyForm.title || !notifyForm.body) { alert('タイトルと本文を入力してください'); return }
+    if (!notifyForm.title || !notifyForm.body) { notify('タイトルと本文を入力してください'); return }
     setNotifySending(true)
 
     try {
@@ -270,39 +271,36 @@ export default function AdminPage() {
         </div>
       `
 
-      if (notifyForm.target_type === 'all') {
-        // 全ユーザー・全サロンにメール
-        const allEmails = users.filter(u => !u.is_deleted).map(u => u.username).filter(Boolean)
-        for (const email of allEmails) {
-          await sendEmail(email, subject, html)
-        }
-        alert(`${allEmails.length}件送信しました`)
-
-      } else if (notifyForm.target_type === 'user') {
-        const emails = users.filter(u => u.role === 'user' && !u.is_deleted).map(u => u.username).filter(Boolean)
+      // 送信結果（成功・失敗の件数）を集計して知らせる
+      const sendBulk = async (emails: string[]) => {
+        let ok = 0
         for (const email of emails) {
-          await sendEmail(email, subject, html)
+          if (await sendEmail(email, subject, html)) ok++
         }
-        alert(`${emails.length}件送信しました`)
-
-      } else if (notifyForm.target_type === 'salon') {
-        const emails = users.filter(u => u.role === 'salon' && !u.is_deleted).map(u => u.username).filter(Boolean)
-        for (const email of emails) {
-          await sendEmail(email, subject, html)
-        }
-        alert(`${emails.length}件送信しました`)
-
-      } else if (notifyForm.target_type === 'specific') {
-        if (!notifyForm.target_email) { alert('送信先メールアドレスを入力してください'); setNotifySending(false); return }
-        await sendEmail(notifyForm.target_email, subject, html)
-        alert('送信しました')
+        const ng = emails.length - ok
+        if (ng === 0) notify(`${ok}件送信しました`, 'success')
+        else notify(`${ok}件送信、${ng}件は送信に失敗しました。\n送信元の設定（独自ドメイン）が未完了の場合、一部の宛先に届かないことがあります。`, 'error')
+        return ng === 0
       }
 
-      setNotifyForm({ target_type: 'all', target_id: '', target_email: '', title: '', body: '' })
+      let allOk = true
+      if (notifyForm.target_type === 'all') {
+        // 全ユーザー・全サロンにメール
+        allOk = await sendBulk(users.filter(u => !u.is_deleted).map(u => u.username).filter(Boolean))
+      } else if (notifyForm.target_type === 'user') {
+        allOk = await sendBulk(users.filter(u => u.role === 'user' && !u.is_deleted).map(u => u.username).filter(Boolean))
+      } else if (notifyForm.target_type === 'salon') {
+        allOk = await sendBulk(users.filter(u => u.role === 'salon' && !u.is_deleted).map(u => u.username).filter(Boolean))
+      } else if (notifyForm.target_type === 'specific') {
+        if (!notifyForm.target_email) { notify('送信先メールアドレスを入力してください'); setNotifySending(false); return }
+        allOk = await sendBulk([notifyForm.target_email])
+      }
+
+      if (allOk) setNotifyForm({ target_type: 'all', target_id: '', target_email: '', title: '', body: '' })
       await fetchNotifications()
 
     } catch (err: any) {
-      alert('エラー: ' + err.message)
+      notify('エラー: ' + err.message)
     }
     setNotifySending(false)
   }

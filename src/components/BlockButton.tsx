@@ -1,4 +1,5 @@
 'use client'
+import { notify } from '@/lib/notify'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 
@@ -22,7 +23,7 @@ export default function BlockButton({ salonId }: { salonId: string }) {
 
   const handleToggle = async () => {
     const { data: { user } } = await supabase.auth.getUser()
-    if (!user) { alert('ログインしてください'); return }
+    if (!user) { notify('ログインしてください'); return }
     setLoading(true)
     try {
       if (blocked) {
@@ -30,7 +31,7 @@ export default function BlockButton({ salonId }: { salonId: string }) {
           .eq('blocker_id', user.id)
           .eq('blocked_salon_id', salonId)
         setBlocked(false)
-        alert('ブロックを解除しました')
+        notify('ブロックを解除しました')
       } else {
         if (!confirm('このサロンをブロックしますか？\n検索結果に表示されなくなります。')) {
           setLoading(false)
@@ -41,10 +42,10 @@ export default function BlockButton({ salonId }: { salonId: string }) {
           blocked_salon_id: salonId
         })
         setBlocked(true)
-        alert('ブロックしました')
+        notify('ブロックしました')
       }
     } catch (err: any) {
-      alert(err.message)
+      notify(err.message)
     }
     setLoading(false)
   }

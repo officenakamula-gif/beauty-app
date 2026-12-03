@@ -1,5 +1,6 @@
 'use client'
 export const dynamic = 'force-dynamic'
+import { notify } from '@/lib/notify'
 import { useState, Suspense } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -42,25 +43,34 @@ function AuthContent() {
   }
 
   const handleForgotPassword = async () => {
-    if (!email) { alert('パスワードを再設定するメールアドレスを入力してください'); return }
+    if (!email) { notify('パスワードを再設定するメールアドレスを入力してください'); return }
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/reset-password`,
+      // 現在開いているサイトのURLを使う（環境変数の末尾スラッシュ等で、許可URLと食い違わないようにする）
+      redirectTo: `${window.location.origin}/auth/reset-password`,
     })
-    if (error) { alert('送信に失敗しました。時間をおいて再度お試しください。'); return }
+    if (error) {
+      const msg = (error.message || '').toLowerCase()
+      if (error.status === 429 || msg.includes('rate limit') || msg.includes('seconds')) {
+        notify('短時間に送信が続いたため、送信できませんでした。\n1分ほど待ってから、もう一度お試しください。', 'error')
+      } else {
+        notify('送信に失敗しました。時間をおいて再度お試しください。', 'error')
+      }
+      return
+    }
     // アドレスの登録有無は伏せて、常に同じ文言を表示する
-    alert('パスワード再設定用のメールを送信しました。\nメールが届かない場合は、迷惑メールフォルダもご確認ください。')
+    notify('パスワード再設定用のメールを送信しました。\nメールが届かない場合は、迷惑メールフォルダもご確認ください。', 'success')
   }
 
   const handleSubmit = async () => {
-    if (!email || !password) { alert('メールアドレスとパスワードを入力してください'); return }
+    if (!email || !password) { notify('メールアドレスとパスワードを入力してください'); return }
 
     if (mode === 'register') {
-      if (role === 'user' && !fullName) { alert('氏名を入力してください'); return }
+      if (role === 'user' && !fullName) { notify('氏名を入力してください'); return }
       if (role === 'salon') {
-        if (!salonName) { alert('サロン名を入力してください'); return }
-        if (!salonPhone) { alert('サロンの電話番号を入力してください'); return }
-        if (!representativeName) { alert('担当者名を入力してください'); return }
-        if (!agreed) { alert('利用規約に同意してください'); return }
+        if (!salonName) { notify('サロン名を入力してください'); return }
+        if (!salonPhone) { notify('サロンの電話番号を入力してください'); return }
+        if (!representativeName) { notify('担当者名を入力してください'); return }
+        if (!agreed) { notify('利用規約に同意してください'); return }
       }
     }
 
@@ -94,7 +104,7 @@ function AuthContent() {
               phone: phone || null,
               display_name: displayName || null,
             }, { onConflict: 'id' })
-            alert('確認メールを送信しました。\nメール内のリンクをクリックして登録を完了してください。')
+            notify('確認メールを送信しました。\nメール内のリンクをクリックして登録を完了してください。')
             router.push(redirectTo)
           } else {
             // サロン → 承認待ちで仮登録
@@ -123,7 +133,7 @@ function AuthContent() {
                 status: 'pending',
               })
             }
-            alert('確認メールを送信しました。\nメール内のリンクをクリックして登録を完了してください。\n\n※認証後はダッシュボードからサロン情報を入力しておいてください。\n管理者審査後に掲載が開始されます。')
+            notify('確認メールを送信しました。\nメール内のリンクをクリックして登録を完了してください。\n\n※認証後はダッシュボードからサロン情報を入力しておいてください。\n管理者審査後に掲載が開始されます。')
             router.push('/dashboard')
           }
         }
@@ -140,7 +150,7 @@ function AuthContent() {
         else router.push(redirectTo)
       }
     } catch (err: any) {
-      alert(err.message)
+      notify(err.message)
     }
     setLoading(false)
   }

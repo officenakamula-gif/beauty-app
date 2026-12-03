@@ -1,5 +1,6 @@
 'use client'
 export const dynamic = 'force-dynamic'
+import { notify } from '@/lib/notify'
 import { OPERATOR_NAME, SERVICE_NAME, CONTACT_EMAIL } from '@/lib/legal'
 import { useEffect, useState, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
@@ -97,8 +98,8 @@ function DashboardContent() {
     useEffect(() => {
         init()
         const calendarStatus = searchParams?.get('calendar')
-        if (calendarStatus === 'success') alert('✅ Googleカレンダーと連携しました！')
-        if (calendarStatus === 'error') alert('❌ Googleカレンダーの連携に失敗しました。再度お試しください。')
+        if (calendarStatus === 'success') notify('✅ Googleカレンダーと連携しました！')
+        if (calendarStatus === 'error') notify('❌ Googleカレンダーの連携に失敗しました。再度お試しください。')
     }, [])
 
     const init = async () => {
@@ -187,7 +188,7 @@ function DashboardContent() {
         const ext = file.name.split('.').pop()
         const fileName = `${path}/${Date.now()}.${ext}`
         const { error } = await supabase.storage.from('salon-images').upload(fileName, file, { upsert: true })
-        if (error) { alert('アップロード失敗: ' + error.message); return null }
+        if (error) { notify('アップロード失敗: ' + error.message); return null }
         const { data } = supabase.storage.from('salon-images').getPublicUrl(fileName)
         return data.publicUrl
     }
@@ -223,11 +224,11 @@ function DashboardContent() {
     }
 
     const saveSalon = async () => {
-        if (!salonForm.name) { alert('サロン名は必須です'); return }
-        if (!salonForm.area) { alert('エリアを選択してください'); return }
-        if (!salonForm.address) { alert('住所は必須です'); return }
-        if (!salonForm.phone) { alert('電話番号は必須です'); return }
-        if (!salonForm.description || salonForm.description.trim().length < 10) { alert('説明文は10文字以上入力してください'); return }
+        if (!salonForm.name) { notify('サロン名は必須です'); return }
+        if (!salonForm.area) { notify('エリアを選択してください'); return }
+        if (!salonForm.address) { notify('住所は必須です'); return }
+        if (!salonForm.phone) { notify('電話番号は必須です'); return }
+        if (!salonForm.description || salonForm.description.trim().length < 10) { notify('説明文は10文字以上入力してください'); return }
         setSaving(true)
         const payload = {
             name: salonForm.name, genre: salonForm.genre, sub_genre: salonForm.sub_genre || null, area: salonForm.area,
@@ -257,30 +258,30 @@ function DashboardContent() {
         }
         if (salon) {
             const { error } = await supabase.from('salons').update(payload).eq('id', salon.id)
-            if (error) { alert('エラー: ' + error.message); setSaving(false); return }
+            if (error) { notify('エラー: ' + error.message); setSaving(false); return }
             const bankError = await saveBank(salon.id)
-            if (bankError) { alert('口座情報の保存に失敗しました: ' + bankError.message); setSaving(false); return }
-            alert('更新しました')
+            if (bankError) { notify('口座情報の保存に失敗しました: ' + bankError.message); setSaving(false); return }
+            notify('更新しました')
         } else {
             const { data, error } = await supabase.from('salons').insert({ ...payload, owner_id: user.id, is_active: false, status: 'pending' }).select().single()
-            if (error) { alert('エラー: ' + error.message); setSaving(false); return }
+            if (error) { notify('エラー: ' + error.message); setSaving(false); return }
             setSalon(data)
             const bankError = await saveBank(data.id)
-            if (bankError) { alert('口座情報の保存に失敗しました: ' + bankError.message); setSaving(false); return }
-            alert('サロンを登録しました')
+            if (bankError) { notify('口座情報の保存に失敗しました: ' + bankError.message); setSaving(false); return }
+            notify('サロンを登録しました')
         }
         setSaving(false); init()
     }
 
     const addMenu = async () => {
-        if (!salon) { alert('先にサロン情報を保存してください'); return }
-        if (!menuForm.name || !menuForm.price || !menuForm.duration) { alert('名前・料金・時間は必須です'); return }
+        if (!salon) { notify('先にサロン情報を保存してください'); return }
+        if (!menuForm.name || !menuForm.price || !menuForm.duration) { notify('名前・料金・時間は必須です'); return }
         const { error } = await supabase.from('menus').insert({
             salon_id: salon.id, name: menuForm.name, price: parseInt(menuForm.price),
             duration: parseInt(menuForm.duration), description: menuForm.description || null,
             is_first_visit: menuForm.is_first_visit,
         })
-        if (error) { alert('エラー: ' + error.message); return }
+        if (error) { notify('エラー: ' + error.message); return }
         setMenuForm({ name: '', price: '', duration: '', description: '', is_first_visit: false })
         const { data } = await supabase.from('menus').select('*').eq('salon_id', salon.id)
         setMenus(data || [])
@@ -304,7 +305,7 @@ function DashboardContent() {
     }
 
     const saveEditMenu = async (id: string) => {
-        if (!editMenuForm.name || !editMenuForm.price || !editMenuForm.duration) { alert('名前・料金・時間は必須です'); return }
+        if (!editMenuForm.name || !editMenuForm.price || !editMenuForm.duration) { notify('名前・料金・時間は必須です'); return }
         const { error } = await supabase.from('menus').update({
             name: editMenuForm.name,
             price: parseInt(editMenuForm.price),
@@ -312,15 +313,15 @@ function DashboardContent() {
             description: editMenuForm.description || null,
             is_first_visit: editMenuForm.is_first_visit,
         }).eq('id', id)
-        if (error) { alert('エラー: ' + error.message); return }
+        if (error) { notify('エラー: ' + error.message); return }
         const { data } = await supabase.from('menus').select('*').eq('salon_id', salon.id)
         setMenus(data || [])
         setEditingMenuId(null)
     }
 
     const addStylist = async () => {
-        if (!salon) { alert('先にサロン情報を保存してください'); return }
-        if (!stylistForm.name) { alert('スタイリスト名は必須です'); return }
+        if (!salon) { notify('先にサロン情報を保存してください'); return }
+        if (!stylistForm.name) { notify('スタイリスト名は必須です'); return }
         setUploading(true)
         let imageUrl = null
         if (stylistImageFile) imageUrl = await uploadImage(stylistImageFile, `salons/${salon.id}/stylists`)
@@ -329,7 +330,7 @@ function DashboardContent() {
             experience_years: stylistForm.experience_years ? parseInt(stylistForm.experience_years) : null,
             description: stylistForm.description, instagram: stylistForm.instagram, image_url: imageUrl,
         })
-        if (error) { alert('エラー: ' + error.message); setUploading(false); return }
+        if (error) { notify('エラー: ' + error.message); setUploading(false); return }
         setStylistForm({ name: '', role: '', experience_years: '', description: '', instagram: '' })
         setStylistImageFile(null); setStylistImagePreview('')
         const { data } = await supabase.from('stylists').select('*').eq('salon_id', salon.id)
@@ -366,7 +367,7 @@ function DashboardContent() {
         }
         setScheduleSaving(false)
         setEditingScheduleStylistId(null)
-        alert('スケジュールを保存しました')
+        notify('スケジュールを保存しました')
     }
 
     const openBlockEditor = async (stylistId: string) => {
@@ -392,7 +393,7 @@ function DashboardContent() {
                 .gte('reserved_at', `${date}T00:00:00+09:00`)
                 .lt('reserved_at', `${date}T23:59:59+09:00`)
             if ((count ?? 0) > 0) {
-                alert(`⚠️ ${date} にはすでに予約が入っています。\nキャンセルしてからブロックを設定してください。`)
+                notify(`⚠️ ${date} にはすでに予約が入っています。\nキャンセルしてからブロックを設定してください。`)
                 return
             }
             const { data } = await supabase.from('stylist_blocks').insert({ stylist_id: stylistId, date, is_all_day: true }).select().single()
@@ -401,7 +402,7 @@ function DashboardContent() {
     }
 
     const addTimeBlock = async (stylistId: string, date: string) => {
-        if (!blockTimeForm.block_start || !blockTimeForm.block_end) { alert('時間を指定してください'); return }
+        if (!blockTimeForm.block_start || !blockTimeForm.block_end) { notify('時間を指定してください'); return }
         const { data: resInRange } = await supabase.from('reservations')
             .select('id, reserved_at, menus(duration)')
             .eq('stylist_id', stylistId)
@@ -409,7 +410,7 @@ function DashboardContent() {
             .gte('reserved_at', `${date}T${blockTimeForm.block_start}:00+09:00`)
             .lt('reserved_at', `${date}T${blockTimeForm.block_end}:00+09:00`)
         if (resInRange && resInRange.length > 0) {
-            alert(`⚠️ 指定した時間帯にすでに予約が入っています。\nキャンセルしてからブロックを設定してください。`)
+            notify(`⚠️ 指定した時間帯にすでに予約が入っています。\nキャンセルしてからブロックを設定してください。`)
             return
         }
         const { data } = await supabase.from('stylist_blocks').insert({
@@ -431,9 +432,9 @@ function DashboardContent() {
     }
 
     const addSalonException = async () => {
-        if (!salon || !exceptionForm.date) { alert('日付を選択してください'); return }
+        if (!salon || !exceptionForm.date) { notify('日付を選択してください'); return }
         const dup = salonExceptions.find(e => e.date === exceptionForm.date)
-        if (dup) { alert('この日はすでに例外日が設定されています'); return }
+        if (dup) { notify('この日はすでに例外日が設定されています'); return }
         if (exceptionForm.type === 'closed') {
             const { count } = await supabase.from('reservations')
                 .select('id', { count: 'exact', head: true })
@@ -442,7 +443,7 @@ function DashboardContent() {
                 .gte('reserved_at', `${exceptionForm.date}T00:00:00+09:00`)
                 .lt('reserved_at', `${exceptionForm.date}T23:59:59+09:00`)
             if ((count ?? 0) > 0) {
-                alert(`⚠️ ${exceptionForm.date} にはすでに予約が入っています。\nキャンセルしてから臨時休業を設定してください。`)
+                notify(`⚠️ ${exceptionForm.date} にはすでに予約が入っています。\nキャンセルしてから臨時休業を設定してください。`)
                 return
             }
         }
@@ -538,10 +539,10 @@ function DashboardContent() {
             blocked_id: userId,
             blocked_salon_id: salonId,
         })
-        if (error) { alert('エラー: ' + error.message); return }
+        if (error) { notify('エラー: ' + error.message); return }
         const { data } = await supabase.from('blocks').select('*').eq('blocker_id', user.id)
         setBlocks(data || [])
-        alert('ブロックしました')
+        notify('ブロックしました')
     }
 
     const unblockUser = async (userId: string) => {
@@ -551,7 +552,7 @@ function DashboardContent() {
             .eq('blocked_id', userId)
         const { data } = await supabase.from('blocks').select('*').eq('blocker_id', user.id)
         setBlocks(data || [])
-        alert('ブロックを解除しました')
+        notify('ブロックを解除しました')
     }
 
     const uploadSalonPhoto = async (file: File, category: string) => {
@@ -620,7 +621,7 @@ function DashboardContent() {
             .lt('completed_at', to)
             .order('completed_at', { ascending: true })
 
-        if (!data || data.length === 0) { alert('該当月の売上データがありません'); return }
+        if (!data || data.length === 0) { notify('該当月の売上データがありません'); return }
 
         const fee = 0.05
         const transferFee = 330
@@ -695,10 +696,10 @@ function DashboardContent() {
                 deleted_at: new Date().toISOString(),
             }).eq('id', user.id)
             await supabase.auth.signOut()
-            alert('退会処理が完了しました。ご利用ありがとうございました。')
+            notify('退会処理が完了しました。ご利用ありがとうございました。')
             router.push('/')
         } catch (err: any) {
-            alert('エラーが発生しました: ' + err.message)
+            notify('エラーが発生しました: ' + err.message)
             setWithdrawing(false)
         }
     }

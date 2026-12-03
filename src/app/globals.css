@@ -269,3 +269,61 @@ html, body {
     padding: 24px 16px 60px !important;
   }
 }
+/* ===== 画面内の通知（トースト） ===== */
+.toast-host {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(420px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--gray-light);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--charcoal);
+  cursor: pointer;
+  animation: toast-in 0.18s ease-out;
+}
+.toast-msg { flex: 1; white-space: pre-line; word-break: break-word; }
+.toast-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--gray-mid);
+}
+.toast-success { border-left: 4px solid #2E7D32; }
+.toast-success .toast-icon { background: #2E7D32; }
+.toast-error { border-left: 4px solid #C62828; background: #FFF8F8; }
+.toast-error .toast-icon { background: #C62828; }
+.toast-info { border-left: 4px solid var(--ig-purple); }
+.toast-info .toast-icon { background: var(--ig-purple); }
+.toast-close { flex-shrink: 0; color: var(--gray-mid); font-size: 16px; line-height: 1; }
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 767px) {
+  .toast-host { top: 8px; }
+}
