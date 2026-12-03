@@ -1,6 +1,6 @@
 'use client'
 export const dynamic = 'force-dynamic'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -16,7 +16,7 @@ export default function AdminPage() {
   const router = useRouter()
   const [user, setUser] = useState<any>(null)
   const [loading, setLoading] = useState(true)
-  const [tab, setTab] = useState<'stats' | 'salons' | 'users' | 'notify' | 'payouts'>('stats')
+  const [tab, setTab] = useState<'stats' | 'salons' | 'users' | 'reservations' | 'notify' | 'payouts'>('stats')
 
   // 統計
   const [stats, setStats] = useState({ salons: 0, users: 0, reservations: 0, pendingRes: 0, pendingSalons: 0 })
@@ -28,6 +28,11 @@ export default function AdminPage() {
   // ユーザー
   const [users, setUsers] = useState<any[]>([])
   const [userSearch, setUserSearch] = useState('')
+
+  // 予約
+  const [reservations, setReservations] = useState<any[]>([])
+  const [resSearch, setResSearch] = useState('')
+  const [resStatus, setResStatus] = useState('all')
 
   // お知らせ
   const [notifyForm, setNotifyForm] = useState({
@@ -58,7 +63,7 @@ export default function AdminPage() {
     if (prof?.role !== 'admin') { router.push('/'); return }
 
     setUser(user)
-    await Promise.all([fetchStats(), fetchSalons(), fetchUsers(), fetchNotifications()])
+    await Promise.all([fetchStats(), fetchSalons(), fetchUsers(), fetchReservations(), fetchNotifications()])
     setLoading(false)
   }
 
@@ -95,6 +100,15 @@ export default function AdminPage() {
   const fetchUsers = async () => {
     const { data } = await supabase.from('profiles').select('*').in('role', ['user', 'salon']).order('created_at', { ascending: false })
     setUsers(data || [])
+  }
+
+  const fetchReservations = async () => {
+    const { data } = await supabase
+      .from('reservations')
+      .select('id, reserved_at, created_at, status, cancelled_by, payment_status, notes, user_id, salon_id, salons(name), menus(name, price), stylists(name)')
+      .order('reserved_at', { ascending: false })
+      .limit(300)
+    setReservations(data || [])
   }
 
   const fetchNotifications = async () => {
@@ -154,7 +168,11 @@ export default function AdminPage() {
     alert('却下しました。サロンオーナーに通知メールを送信しました。')
   }
 
+  // 月を素早く切り替えたとき、古い取得結果が新しい結果を上書きしないようにする
+  const payoutReqId = useRef(0)
+
   const fetchPayouts = async (month: string) => {
+    const reqId = ++payoutReqId.current
     setPayoutLoading(true)
     const [year, mon] = month.split('-').map(Number)
     const from = new Date(year, mon - 1, 1).toISOString()
@@ -168,6 +186,7 @@ export default function AdminPage() {
       .gte('completed_at', from)
       .lt('completed_at', to)
 
+    if (reqId !== payoutReqId.current) return
     if (!resData) { setPayoutData([]); setPayoutLoading(false); return }
 
     // 振込先口座は別テーブルから取得（管理者のみ閲覧可）
@@ -176,6 +195,7 @@ export default function AdminPage() {
       ? await supabase.from('salon_bank_accounts').select('*').in('salon_id', payoutSalonIds)
       : { data: [] as any[] }
     const bankMap: Record<string, any> = {}
+    if (reqId !== payoutReqId.current) return
     for (const b of banks || []) bankMap[b.salon_id] = b
     for (const res of resData as any[]) {
       if (res.salons) res.salons = { ...res.salons, ...(bankMap[res.salon_id] || {}) }
@@ -297,6 +317,7 @@ export default function AdminPage() {
     { key: 'stats', label: '統計' },
     { key: 'salons', label: `サロン（${stats.salons}）` },
     { key: 'users', label: `ユーザー（${stats.users}）` },
+    { key: 'reservations', label: `予約（${stats.reservations}）` },
     { key: 'payouts', label: '振込管理' },
     { key: 'notify', label: 'お知らせ送信' },
   ]
@@ -307,6 +328,23 @@ export default function AdminPage() {
   const filteredUsers = users.filter(u =>
     !userSearch || u.username?.includes(userSearch) || u.full_name?.includes(userSearch)
   )
+
+  const userMap: Record<string, any> = {}
+  for (const u of users) userMap[u.id] = u
+  const RES_STATUS: Record<string, { label: string; bg: string; color: string }> = {
+    pending: { label: '承認待ち', bg: '#FFF8E1', color: '#F57F17' },
+    confirmed: { label: '確定', bg: '#E8F5E9', color: '#2E7D32' },
+    completed: { label: '完了', bg: '#E3F2FD', color: '#1565C0' },
+    cancelled: { label: 'キャンセル', bg: '#F5F5F5', color: '#737373' },
+    expired: { label: 'タイムアウト', bg: '#F5F5F5', color: '#737373' },
+  }
+  const PAY_STATUS: Record<string, string> = { authorized: '仮押さえ', captured: '決済済み', released: '解除済み', refunded: '返金済み' }
+  const filteredReservations = reservations.filter(r => {
+    if (resStatus !== 'all' && r.status !== resStatus) return false
+    if (!resSearch) return true
+    const cu = userMap[r.user_id]
+    return [cu?.full_name, cu?.username, r.salons?.name, r.menus?.name].some((v: any) => v?.includes(resSearch))
+  })
 
   return (
     <div style={{ minHeight: '100vh', background: '#FAFAFA' }}>
@@ -483,7 +521,7 @@ export default function AdminPage() {
             </div>
             <div style={card}>
               <div style={{ fontSize: 12, fontWeight: 700, color: '#737373', marginBottom: 16, paddingBottom: 12, borderBottom: '1px solid #DBDBDB' }}>
-                ユーザー一覧（{filteredUsers.length}件）
+                アカウント一覧（{filteredUsers.length}件：ユーザー {filteredUsers.filter(u => u.role === 'user').length}・サロン {filteredUsers.filter(u => u.role === 'salon').length}）
               </div>
               {filteredUsers.length === 0 ? (
                 <div style={{ textAlign: 'center', color: '#737373', fontSize: 13, padding: '20px 0' }}>ユーザーがいません</div>
@@ -520,6 +558,61 @@ export default function AdminPage() {
         {/* ── お知らせ送信タブ ── */}
 
         {/* ── 振込管理タブ ── */}
+        {tab === 'reservations' && (
+          <div>
+            <div style={{ display: 'flex', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
+              <input value={resSearch} onChange={e => setResSearch(e.target.value)}
+                placeholder="顧客名・メールアドレス・サロン名・メニューで検索"
+                style={{ ...inputStyle, maxWidth: 360 }} />
+              <select value={resStatus} onChange={e => setResStatus(e.target.value)} style={{ ...inputStyle, maxWidth: 160 }}>
+                <option value="all">すべての状態</option>
+                {Object.entries(RES_STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+              </select>
+              <button onClick={fetchReservations}
+                style={{ fontSize: 12, fontWeight: 700, border: '1.5px solid #DBDBDB', background: 'none', padding: '8px 16px', borderRadius: 10, cursor: 'pointer', fontFamily: 'inherit', color: '#262626' }}>
+                最新の情報に更新
+              </button>
+            </div>
+            <div style={card}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: '#737373', marginBottom: 16, paddingBottom: 12, borderBottom: '1px solid #DBDBDB' }}>
+                予約一覧（{filteredReservations.length}件）※ 予約日時が新しい順・最大300件
+              </div>
+              {filteredReservations.length === 0 ? (
+                <div style={{ textAlign: 'center', color: '#737373', fontSize: 13, padding: '20px 0' }}>予約がありません</div>
+              ) : filteredReservations.map(r => {
+                const cu = userMap[r.user_id]
+                const st = RES_STATUS[r.status] || { label: r.status || '不明', bg: '#F5F5F5', color: '#737373' }
+                return (
+                  <div key={r.id} style={{ padding: '12px 0', borderBottom: '1px solid #F2F2F2' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: 13, fontWeight: 700, color: '#111' }}>
+                        {new Date(r.reserved_at).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                      </span>
+                      <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 100, background: st.bg, color: st.color }}>{st.label}</span>
+                      {r.status === 'cancelled' && r.cancelled_by && (
+                        <span style={{ fontSize: 10, color: '#737373' }}>（{r.cancelled_by === 'user' ? '利用者' : r.cancelled_by === 'salon' ? 'サロン' : r.cancelled_by}によるキャンセル）</span>
+                      )}
+                      {r.payment_status && PAY_STATUS[r.payment_status] && (
+                        <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 100, background: '#F3E5F5', color: '#6A1B9A' }}>{PAY_STATUS[r.payment_status]}</span>
+                      )}
+                    </div>
+                    <div style={{ fontSize: 12, color: '#262626' }}>
+                      {r.salons?.name || '（サロン不明）'}　／　{r.menus?.name || '（メニュー不明）'}
+                      {r.menus?.price != null && `（¥${Number(r.menus.price).toLocaleString()}）`}
+                      {r.stylists?.name && `　担当：${r.stylists.name}`}
+                    </div>
+                    <div style={{ fontSize: 11, color: '#737373', marginTop: 2 }}>
+                      顧客：{cu?.full_name || '（氏名未登録）'}　{cu?.username || ''}{cu?.phone ? `　${cu.phone}` : ''}{cu?.is_deleted ? '　【退会済み】' : ''}
+                    </div>
+                    {r.notes && <div style={{ fontSize: 11, color: '#737373', marginTop: 2 }}>備考：{r.notes}</div>}
+                    <div style={{ fontSize: 10, color: '#BDBDBD', marginTop: 2 }}>申請：{new Date(r.created_at).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' })}</div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        )}
+
         {tab === 'payouts' && (
           <div>
             {/* 月選択 */}
