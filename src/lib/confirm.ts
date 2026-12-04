@@ -45,6 +45,10 @@ const guessConfirmLabel = (text: string): string => {
   return 'OK'
 }
 
+// サロン名などの「…」で囲まれた部分には、「退会」などの語が含まれることがある。
+// 文言・色の判定では、その部分を除いて、本来の操作の語だけで判断する。
+const withoutQuoted = (text: string) => text.replace(/「[^」]*」/g, '')
+
 const open = (kind: 'confirm' | 'prompt', message: string, opts: DialogOptions = {}) =>
   new Promise<boolean | string | null>(resolve => {
     // 画面（DialogHost）が無い場合は、標準のダイアログにフォールバックする
@@ -60,9 +64,9 @@ const open = (kind: 'confirm' | 'prompt', message: string, opts: DialogOptions =
       kind,
       title: first.trim(),
       body: rest.join('\n').trim(),
-      confirmLabel: opts.confirmLabel ?? (kind === 'prompt' ? '送信する' : guessConfirmLabel(message)),
+      confirmLabel: opts.confirmLabel ?? (kind === 'prompt' ? '送信する' : guessConfirmLabel(withoutQuoted(message))),
       cancelLabel: opts.cancelLabel ?? '戻る',
-      danger: opts.danger ?? (kind === 'confirm' && DANGER_WORDS.test(message)),
+      danger: opts.danger ?? (kind === 'confirm' && DANGER_WORDS.test(withoutQuoted(message))),
       placeholder: opts.placeholder ?? '',
       resolve,
     }

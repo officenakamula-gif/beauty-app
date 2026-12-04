@@ -164,7 +164,7 @@ export default function AdminPage() {
   }
 
   const approveSalon = async (salonId: string, ownerId: string, ownerEmail: string, salonName: string) => {
-    if (!await confirmDialog(`「${salonName}」を承認して掲載しますか？`)) return
+    if (!await confirmDialog(`「${salonName}」を承認して掲載しますか？`, { confirmLabel: '承認する', danger: false })) return
     await supabase.from('salons').update({ is_active: true, status: 'active' }).eq('id', salonId)
     setSalons(salons.map(s => s.id === salonId ? { ...s, is_active: true, status: 'active' } : s))
     // 承認メール送信
