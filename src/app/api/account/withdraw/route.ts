@@ -8,9 +8,11 @@ const supabase = createClient(
 )
 
 // 退会処理。本人のみ実行できる。
-//  1. profiles に退会の印を付ける（サロンの非公開化は、DBのトリガーが行う）
-//  2. Supabase Auth 側でユーザーをログイン禁止にする（パスワード・Googleのどちらでも入れなくなる）
-//  3. 全端末のログイン状態を破棄する
+// 退会は、データベースの関数 withdraw_account で、まとめて（途中で止まらないように）行う。
+//  ・退会の印、ログイン用メールアドレスの匿名化（元のアドレスは別に保管。同じアドレスで再入会できるようになる）
+//  ・ログイン禁止、Google等の連携の解除、全端末のログイン状態の破棄
+//  ・サロンの非公開化（DBのトリガー）
+//  ・予約履歴などの記録は、旧アカウントに残る（再入会後の新アカウントには引き継がない）
 export async function POST(request: Request) {
   const token = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '')
   if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -24,27 +26,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: '管理者アカウントは退会できません' }, { status: 403 })
   }
 
-  const { error: profileError } = await supabase
-    .from('profiles')
-    .update({ is_deleted: true, deleted_at: new Date().toISOString() })
-    .eq('id', user.id)
-  if (profileError) {
-    console.error('withdraw: profile update failed', profileError)
+  const { error } = await supabase.rpc('withdraw_account', { uid: user.id })
+  if (error) {
+    console.error('withdraw failed', error)
     return NextResponse.json({ error: '退会処理に失敗しました' }, { status: 500 })
   }
-
-  // 約100年間のログイン禁止（運営が解除する場合は ban_duration: 'none'）
-  const { error: banError } = await supabase.auth.admin.updateUserById(user.id, { ban_duration: '876000h' })
-  if (banError) {
-    console.error('withdraw: ban failed', banError)
-    return NextResponse.json({ error: '退会処理に失敗しました' }, { status: 500 })
-  }
-
-  try {
-    await supabase.auth.admin.signOut(token, 'global')
-  } catch (err) {
-    console.error('withdraw: global signOut failed', err)
-  }
-
   return NextResponse.json({ success: true })
 }
