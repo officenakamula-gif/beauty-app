@@ -3,6 +3,7 @@ export const dynamic = 'force-dynamic'
 import { confirmDialog, promptDialog } from '@/lib/confirm'
 import { notify } from '@/lib/notify'
 import { calcPayout } from '@/lib/payout'
+import { adminBanAction } from '@/lib/account'
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
@@ -134,6 +135,32 @@ export default function AdminPage() {
   const toggleSalonActive = async (salonId: string, current: boolean) => {
     await supabase.from('salons').update({ is_active: !current }).eq('id', salonId)
     setSalons(salons.map(s => s.id === salonId ? { ...s, is_active: !current } : s))
+  }
+
+  // 永久BAN（ログイン禁止・全端末のログアウト・同じメールアドレスでの再登録の拒否）
+  const banUser = async (u: any) => {
+    const label = u.full_name || u.username || 'このアカウント'
+    const reason = await promptDialog(`「${label}」を永久BANします\n規約違反の理由を入力してください（記録として保存されます。本人には送信されません）`, {
+      confirmLabel: '次へ', danger: true, placeholder: '例：スパム目的の掲載申請を繰り返したため',
+    })
+    if (reason === null) return
+    if (!reason.trim()) { notify('BANの理由を入力してください', 'error'); return }
+    const ok = await confirmDialog(`本当に永久BANしますか？\n\n・ログインできなくなり、全端末からログアウトされます\n・同じメールアドレスでの再登録もできなくなります\n・サロンの場合は、掲載が非公開になります\n・解除できるのは管理者のみです`, { confirmLabel: '永久BANする', danger: true })
+    if (!ok) return
+    const result = await adminBanAction('ban', u.id, reason.trim())
+    if (!result.ok) { notify('BANに失敗しました。' + (result.error ? '\n' + result.error : ''), 'error'); return }
+    notify('永久BANしました', 'success')
+    await Promise.all([fetchUsers(), fetchSalons()])
+  }
+
+  const unbanUser = async (u: any) => {
+    const label = u.full_name || u.username || 'このアカウント'
+    const ok = await confirmDialog(`「${label}」のBANを解除しますか？\n\n・再びログインでき、同じメールアドレスで登録もできるようになります\n・サロンの掲載は、非公開のままです（必要なら、サロン一覧から再度承認してください）`, { confirmLabel: '解除する' })
+    if (!ok) return
+    const result = await adminBanAction('unban', u.id)
+    if (!result.ok) { notify('解除に失敗しました。' + (result.error ? '\n' + result.error : ''), 'error'); return }
+    notify('BANを解除しました', 'success')
+    await Promise.all([fetchUsers(), fetchSalons()])
   }
 
   const approveSalon = async (salonId: string, ownerId: string, ownerEmail: string, salonName: string) => {
@@ -547,10 +574,19 @@ export default function AdminPage() {
                       {u.is_deleted && (
                         <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 100, background: '#FFEBEE', color: '#C62828' }}>退会済み</span>
                       )}
+                      {u.is_banned && (
+                        <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 100, background: '#C62828', color: 'white' }}>永久BAN</span>
+                      )}
                     </div>
                     <div style={{ fontSize: 11, color: '#737373' }}>{u.username}</div>
                     {u.phone && <div style={{ fontSize: 11, color: '#737373' }}>{u.phone}</div>}
                     <div style={{ fontSize: 10, color: '#BDBDBD' }}>登録：{new Date(u.created_at).toLocaleDateString('ja-JP')}</div>
+                    {u.is_banned && (
+                      <div style={{ fontSize: 11, color: '#C62828', marginTop: 2 }}>
+                        BAN理由：{u.ban_reason || '（未記入）'}
+                        {u.banned_at && `（${new Date(u.banned_at).toLocaleDateString('ja-JP')}）`}
+                      </div>
+                    )}
                   </div>
                   <button
                     onClick={() => {
@@ -560,6 +596,17 @@ export default function AdminPage() {
                     style={{ fontSize: 11, fontWeight: 700, border: '1.5px solid #DBDBDB', background: 'none', padding: '5px 12px', borderRadius: 8, cursor: 'pointer', fontFamily: 'inherit', color: '#262626', flexShrink: 0 }}>
                     メール送信
                   </button>
+                  {u.is_banned ? (
+                    <button onClick={() => unbanUser(u)}
+                      style={{ fontSize: 11, fontWeight: 700, border: '1.5px solid #DBDBDB', background: 'none', padding: '5px 12px', borderRadius: 8, cursor: 'pointer', fontFamily: 'inherit', color: '#262626', flexShrink: 0, marginLeft: 6 }}>
+                      BAN解除
+                    </button>
+                  ) : (
+                    <button onClick={() => banUser(u)}
+                      style={{ fontSize: 11, fontWeight: 700, border: '1.5px solid #FFCDD2', background: '#FFEBEE', padding: '5px 12px', borderRadius: 8, cursor: 'pointer', fontFamily: 'inherit', color: '#C62828', flexShrink: 0, marginLeft: 6 }}>
+                      永久BAN
+                    </button>
+                  )}
                 </div>
               ))}
             </div>

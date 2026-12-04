@@ -1,7 +1,7 @@
 'use client'
 export const dynamic = 'force-dynamic'
 import { notify } from '@/lib/notify'
-import { DELETED_MESSAGE, loginErrorMessage } from '@/lib/auth-errors'
+import { DELETED_MESSAGE, SUSPENDED_MESSAGE, loginErrorMessage } from '@/lib/auth-errors'
 import { useState, useEffect, Suspense } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -38,6 +38,7 @@ function AuthContent() {
   useEffect(() => {
     const loginError = searchParams.get('login_error')
     if (loginError === 'deleted') notify(DELETED_MESSAGE, 'error')
+    else if (loginError === 'suspended') notify(SUSPENDED_MESSAGE, 'error')
     else if (loginError) notify('ログインに失敗しました。もう一度お試しください。', 'error')
   }, [])
 

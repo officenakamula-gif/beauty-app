@@ -9,7 +9,7 @@ export async function GET(request: Request) {
   // ログインがSupabase側で拒否された場合（退会済みでログイン禁止になっている等）
   const errorDescription = requestUrl.searchParams.get('error_description')
   if (errorDescription) {
-    const reason = /banned/i.test(errorDescription) ? 'deleted' : 'failed'
+    const reason = /banned/i.test(errorDescription) ? 'suspended' : 'failed'
     return NextResponse.redirect(new URL(`/auth?login_error=${reason}`, requestUrl.origin))
   }
 

@@ -1096,7 +1096,7 @@ function DashboardContent() {
                             <div style={{ fontSize: 13, fontWeight: 700, color: '#262626', marginBottom: 6 }}>退会する</div>
                             <div style={{ fontSize: 12, color: '#737373', lineHeight: 1.8, marginBottom: 16 }}>
                                 退会してもサロン情報・予約データは保持されます。<br />
-                                退会後は、同じメールアドレスでの再登録はできません。
+                                退会後も、同じメールアドレスで新しく登録し直せます（以前の予約履歴などは引き継がれません）。
                             </div>
                             <button onClick={handleWithdraw} disabled={withdrawing}
                                 style={{ fontSize: 12, color: '#C62828', border: '1.5px solid #FFCDD2', background: '#FFEBEE', padding: '8px 20px', borderRadius: 8, cursor: withdrawing ? 'not-allowed' : 'pointer', fontFamily: 'inherit', fontWeight: 700, opacity: withdrawing ? 0.6 : 1 }}>
