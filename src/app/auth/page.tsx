@@ -103,6 +103,14 @@ function AuthContent() {
           }
         })
         if (error) throw error
+        // すでに登録されているアドレス（利用停止中・BAN中を含む）の場合、Supabaseは、列挙攻撃を防ぐため、
+        // 「成功したように見える応答」（identities が空）を返す。確認メールは送られず、新しいアカウントも作られない。
+        // 「確認メールを送信しました」と誤解させないよう、ここで案内する。
+        if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          notify('このメールアドレスでは新しく登録できません。\nすでに登録済み、またはご利用いただけない可能性があります。登録済みの場合は、ログイン、または「パスワードを忘れた方」をお試しください。心当たりがない場合は、お問い合わせください。', 'error')
+          setLoading(false)
+          return
+        }
         if (data.user) {
           if (role === 'user') {
             await supabase.from('profiles').upsert({
