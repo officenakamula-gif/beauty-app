@@ -1,5 +1,6 @@
 'use client'
 export const dynamic = 'force-dynamic'
+import { confirmDialog, promptDialog } from '@/lib/confirm'
 import { notify } from '@/lib/notify'
 import { calcPayout } from '@/lib/payout'
 import { useEffect, useRef, useState } from 'react'
@@ -136,7 +137,7 @@ export default function AdminPage() {
   }
 
   const approveSalon = async (salonId: string, ownerId: string, ownerEmail: string, salonName: string) => {
-    if (!confirm(`「${salonName}」を承認して掲載しますか？`)) return
+    if (!await confirmDialog(`「${salonName}」を承認して掲載しますか？`)) return
     await supabase.from('salons').update({ is_active: true, status: 'active' }).eq('id', salonId)
     setSalons(salons.map(s => s.id === salonId ? { ...s, is_active: true, status: 'active' } : s))
     // 承認メール送信
@@ -161,7 +162,7 @@ export default function AdminPage() {
   }
 
   const rejectSalon = async (salonId: string, ownerEmail: string, salonName: string) => {
-    const reason = prompt('却下理由を入力してください（オーナーへのメールに記載されます）')
+    const reason = await promptDialog('サロン掲載を却下します\n却下理由を入力してください（オーナーへのメールに記載されます）', { confirmLabel: '却下する', danger: true, placeholder: '例：住所や営業内容が確認できませんでした' })
     if (reason === null) return
     await supabase.from('salons').update({ is_active: false, status: 'rejected' }).eq('id', salonId)
     setSalons(salons.map(s => s.id === salonId ? { ...s, is_active: false, status: 'rejected' } : s))
@@ -237,7 +238,7 @@ export default function AdminPage() {
   }
 
   const markAsPaidOut = async (salonId: string, month: string) => {
-    if (!confirm('この月の振込を完了済みにしますか？')) return
+    if (!await confirmDialog('この月の振込を完了済みにしますか？')) return
     const { from, to } = monthRangeJST(month)
 
     await supabase

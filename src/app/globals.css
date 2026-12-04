@@ -327,3 +327,61 @@ html, body {
 @media (max-width: 767px) {
   .toast-host { top: 8px; }
 }
+
+/* ===== 画面内の確認ダイアログ（confirm / prompt の代わり） ===== */
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.45);
+  animation: dialog-fade 0.15s ease-out;
+}
+.dialog {
+  width: min(420px, 100%);
+  background: #fff;
+  border-radius: 16px;
+  padding: 22px 20px 18px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  animation: dialog-pop 0.18s ease-out;
+}
+.dialog-title { font-size: 15px; font-weight: 700; color: var(--charcoal); line-height: 1.6; white-space: pre-line; }
+.dialog-body { margin-top: 8px; font-size: 13px; font-weight: 400; color: var(--gray-mid); line-height: 1.8; white-space: pre-line; }
+.dialog-input {
+  width: 100%;
+  margin-top: 12px;
+  border: 1.5px solid var(--gray-light);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+  font-family: inherit;
+  background: #FAFAFA;
+  color: var(--charcoal);
+  resize: vertical;
+  outline: none;
+}
+.dialog-input:focus { border-color: var(--ig-pink); }
+.dialog-actions { display: flex; gap: 8px; margin-top: 18px; }
+.dialog-btn {
+  flex: 1;
+  padding: 11px 0;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  border: 1.5px solid var(--gray-light);
+  background: #fff;
+  color: var(--gray-dark);
+}
+.dialog-btn:focus-visible { outline: 2px solid var(--ig-purple); outline-offset: 2px; }
+.dialog-btn-ok { border: none; color: #fff; background: var(--grad); }
+.dialog-btn-danger { border: none; color: #fff; background: #C62828; }
+@keyframes dialog-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dialog-pop { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
+@media (max-width: 767px) {
+  .dialog { padding: 20px 16px 16px; }
+}

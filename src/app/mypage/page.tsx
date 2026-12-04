@@ -1,5 +1,6 @@
 'use client'
 export const dynamic = 'force-dynamic'
+import { confirmDialog } from '@/lib/confirm'
 import { notify } from '@/lib/notify'
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
@@ -34,7 +35,7 @@ export default function MyPage() {
     if (!res) return
     // pendingのみキャンセル可
     if (res.status !== 'pending') return
-    if (!confirm('予約をキャンセルしますか？\nキャンセル後は取り消せません。')) return
+    if (!await confirmDialog('予約をキャンセルしますか？\nキャンセル後は取り消せません。')) return
 
     await supabase.from('reservations').update({
       status: 'cancelled',
@@ -62,8 +63,8 @@ export default function MyPage() {
 
   // 退会処理（データは残す・フラグのみ更新）
   const handleWithdraw = async () => {
-    if (!confirm('退会しますか？\n\n予約履歴などのデータは保持されますが、ログインできなくなります。\nこの操作は取り消せません。')) return
-    if (!confirm('本当に退会しますか？')) return
+    if (!await confirmDialog('退会しますか？\n\n予約履歴などのデータは保持されますが、ログインできなくなります。\nこの操作は取り消せません。')) return
+    if (!await confirmDialog('本当に退会しますか？')) return
     setWithdrawing(true)
     try {
       await supabase.from('profiles').update({

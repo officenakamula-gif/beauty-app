@@ -1,5 +1,6 @@
 'use client'
 export const dynamic = 'force-dynamic'
+import { confirmDialog } from '@/lib/confirm'
 import { notify } from '@/lib/notify'
 import { calcPayout } from '@/lib/payout'
 import { notifyReservationEvent } from '@/lib/email'
@@ -219,7 +220,7 @@ function DashboardContent() {
     }
 
     const deleteGalleryImage = async (url: string) => {
-        if (!confirm('この画像を削除しますか？')) return
+        if (!await confirmDialog('この画像を削除しますか？')) return
         const newGallery = (salon.gallery_images || []).filter((u: string) => u !== url)
         await supabase.from('salons').update({ gallery_images: newGallery }).eq('id', salon.id)
         setSalon({ ...salon, gallery_images: newGallery })
@@ -290,7 +291,7 @@ function DashboardContent() {
     }
 
     const deleteMenu = async (id: string) => {
-        if (!confirm('削除しますか？')) return
+        if (!await confirmDialog('削除しますか？')) return
         await supabase.from('menus').delete().eq('id', id)
         setMenus(menus.filter(m => m.id !== id))
     }
@@ -341,7 +342,7 @@ function DashboardContent() {
     }
 
     const deleteStylist = async (id: string) => {
-        if (!confirm('削除しますか？')) return
+        if (!await confirmDialog('削除しますか？')) return
         await supabase.from('stylists').delete().eq('id', id)
         setStylists(stylists.filter(s => s.id !== id))
     }
@@ -475,7 +476,7 @@ function DashboardContent() {
     }
 
     const disconnectGoogleCalendar = async () => {
-        if (!salon || !confirm('Googleカレンダーの連携を解除しますか？')) return
+        if (!salon || !await confirmDialog('Googleカレンダーの連携を解除しますか？')) return
         await supabase.from('google_calendar_tokens').delete().eq('salon_id', salon.id)
         setCalendarConnected(false)
     }
@@ -542,7 +543,7 @@ function DashboardContent() {
     }
 
     const blockUser = async (userId: string, salonId: string) => {
-        if (!confirm('このユーザーをブロックしますか？\n今後このサロンへの予約ができなくなります。')) return
+        if (!await confirmDialog('このユーザーをブロックしますか？\n今後このサロンへの予約ができなくなります。')) return
         const { error } = await supabase.from('blocks').insert({
             blocker_id: user.id,
             blocked_id: userId,
@@ -555,7 +556,7 @@ function DashboardContent() {
     }
 
     const unblockUser = async (userId: string) => {
-        if (!confirm('ブロックを解除しますか？')) return
+        if (!await confirmDialog('ブロックを解除しますか？')) return
         await supabase.from('blocks').delete()
             .eq('blocker_id', user.id)
             .eq('blocked_id', userId)
@@ -577,7 +578,7 @@ function DashboardContent() {
     }
 
     const deleteSalonPhoto = async (photoId: string) => {
-        if (!confirm('この写真を削除しますか？')) return
+        if (!await confirmDialog('この写真を削除しますか？')) return
         await supabase.from('salon_photos').delete().eq('id', photoId)
         setSalonPhotos(salonPhotos.filter(p => p.id !== photoId))
     }
@@ -595,7 +596,7 @@ function DashboardContent() {
     }
 
     const deleteStylistPhoto = async (photoId: string) => {
-        if (!confirm('この写真を削除しますか？')) return
+        if (!await confirmDialog('この写真を削除しますか？')) return
         await supabase.from('stylist_photos').delete().eq('id', photoId)
         setStylistPhotos(stylistPhotos.filter(p => p.id !== photoId))
     }
@@ -693,8 +694,8 @@ function DashboardContent() {
     }
 
     const handleWithdraw = async () => {
-        if (!confirm('退会しますか？\n\nサロン情報・予約データは保持されますが、ログインできなくなります。\nこの操作は取り消せません。')) return
-        if (!confirm('本当に退会しますか？')) return
+        if (!await confirmDialog('退会しますか？\n\nサロン情報・予約データは保持されますが、ログインできなくなります。\nこの操作は取り消せません。')) return
+        if (!await confirmDialog('本当に退会しますか？')) return
         setWithdrawing(true)
         try {
             await supabase.from('profiles').update({
@@ -1556,8 +1557,8 @@ function DashboardContent() {
                                                 style={{ flex: 1, background: '#E8F5E9', color: '#388E3C', border: '1.5px solid #A5D6A7', padding: '7px 0', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
                                                 承認する
                                             </button>
-                                            <button onClick={() => {
-                                                if (confirm('この予約をキャンセルしますか？\n\n【注意】\n・決済が完了している場合、返金処理が必要になります。\n・キャンセル後は取り消せません。')) {
+                                            <button onClick={async () => {
+                                                if (await confirmDialog('この予約をキャンセルしますか？\n\n【注意】\n・決済が完了している場合、返金処理が必要になります。\n・キャンセル後は取り消せません。')) {
                                                     updateReservationStatus(res.id, 'cancelled')
                                                 }
                                             }}
