@@ -12,3 +12,21 @@ export const loginErrorMessage = (err: any): string => {
   if (/email not confirmed/i.test(msg)) return 'メールアドレスの確認が済んでいません。確認メールのリンクを開いてください。'
   return msg || 'ログインに失敗しました。'
 }
+
+// パスワード変更（再設定）に失敗したときの理由を、利用者向けの日本語にする
+export const passwordUpdateErrorMessage = (err: any): string => {
+  const msg = String(err?.message || '')
+  if (err?.code === 'same_password' || /different from the old password/i.test(msg)) {
+    return '以前と同じパスワードは使えません。別のパスワードを入力してください。'
+  }
+  if (err?.code === 'weak_password' || /weak|pwned|easy to guess|should contain/i.test(msg)) {
+    return 'このパスワードは安全性が低いため使えません。長さを増やし、英字・数字・記号を組み合わせてください。'
+  }
+  if (err?.name === 'AuthSessionMissingError' || err?.code === 'session_not_found' || /session (missing|not found)|expired|invalid.*(token|jwt)/i.test(msg)) {
+    return '再設定のリンクが無効、または有効期限が切れています。ログイン画面から、もう一度、再設定メールを送信してください。'
+  }
+  if (err?.status === 429 || /rate limit/i.test(msg)) {
+    return '短時間に操作が続いたため、変更できませんでした。しばらく待ってから、もう一度お試しください。'
+  }
+  return 'パスワードを変更できませんでした。もう一度お試しください。解決しない場合は、お問い合わせください。'
+}
