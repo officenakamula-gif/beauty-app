@@ -1,4 +1,5 @@
 'use client'
+import { confirmDialog } from '@/lib/confirm'
 import { notify } from '@/lib/notify'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
@@ -33,7 +34,7 @@ export default function BlockButton({ salonId }: { salonId: string }) {
         setBlocked(false)
         notify('ブロックを解除しました')
       } else {
-        if (!confirm('このサロンをブロックしますか？\n検索結果に表示されなくなります。')) {
+        if (!await confirmDialog('このサロンをブロックしますか？\n検索結果に表示されなくなります。')) {
           setLoading(false)
           return
         }

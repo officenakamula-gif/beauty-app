@@ -1,7 +1,8 @@
 'use client'
 export const dynamic = 'force-dynamic'
 import { notify } from '@/lib/notify'
-import { useState, Suspense } from 'react'
+import { DELETED_MESSAGE, loginErrorMessage } from '@/lib/auth-errors'
+import { useState, useEffect, Suspense } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
@@ -32,6 +33,13 @@ function AuthContent() {
   const [representativeName, setRepresentativeName] = useState('')
   const [businessType, setBusinessType] = useState<'individual' | 'corporate'>('individual')
   const [agreed, setAgreed] = useState(false)
+
+  // Googleログイン等に失敗してこの画面に戻ってきたとき（退会済みアカウントなど）
+  useEffect(() => {
+    const loginError = searchParams.get('login_error')
+    if (loginError === 'deleted') notify(DELETED_MESSAGE, 'error')
+    else if (loginError) notify('ログインに失敗しました。もう一度お試しください。', 'error')
+  }, [])
 
   const handleGoogleLogin = async () => {
     await supabase.auth.signInWithOAuth({
@@ -143,14 +151,14 @@ function AuthContent() {
         const { data: prof } = await supabase.from('profiles').select('role, is_deleted').eq('id', data.user.id).single()
         if (prof?.is_deleted) {
           await supabase.auth.signOut()
-          throw new Error('このアカウントは退会済みのためログインできません。')
+          throw new Error(DELETED_MESSAGE)
         }
         if (prof?.role === 'admin') router.push('/admin')
         else if (prof?.role === 'salon') router.push('/dashboard')
         else router.push(redirectTo)
       }
     } catch (err: any) {
-      notify(err.message)
+      notify(loginErrorMessage(err), 'error')
     }
     setLoading(false)
   }

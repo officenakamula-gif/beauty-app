@@ -1,6 +1,9 @@
 'use client'
 export const dynamic = 'force-dynamic'
+import { confirmDialog } from '@/lib/confirm'
 import { notify } from '@/lib/notify'
+import { withdrawAccount } from '@/lib/account'
+import { DELETED_MESSAGE } from '@/lib/auth-errors'
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter } from 'next/navigation'
@@ -19,6 +22,8 @@ export default function MyPage() {
   const init = async () => {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user) { router.push('/auth'); return }
+    const { data: me } = await supabase.from('profiles').select('is_deleted').eq('id', user.id).single()
+    if (me?.is_deleted) { await supabase.auth.signOut(); notify(DELETED_MESSAGE, 'error'); router.push('/'); return }
     setUser(user)
     const { data } = await supabase
       .from('reservations')
@@ -34,7 +39,7 @@ export default function MyPage() {
     if (!res) return
     // pendingのみキャンセル可
     if (res.status !== 'pending') return
-    if (!confirm('予約をキャンセルしますか？\nキャンセル後は取り消せません。')) return
+    if (!await confirmDialog('予約をキャンセルしますか？\nキャンセル後は取り消せません。')) return
 
     await supabase.from('reservations').update({
       status: 'cancelled',
@@ -62,14 +67,16 @@ export default function MyPage() {
 
   // 退会処理（データは残す・フラグのみ更新）
   const handleWithdraw = async () => {
-    if (!confirm('退会しますか？\n\n予約履歴などのデータは保持されますが、ログインできなくなります。\nこの操作は取り消せません。')) return
-    if (!confirm('本当に退会しますか？')) return
+    if (!await confirmDialog('退会しますか？\n\n予約履歴などのデータは保持されますが、ログインできなくなります。\nこの操作は取り消せません。')) return
+    if (!await confirmDialog('本当に退会しますか？')) return
     setWithdrawing(true)
     try {
-      await supabase.from('profiles').update({
-        is_deleted: true,
-        deleted_at: new Date().toISOString(),
-      }).eq('id', user.id)
+      const withdrawResult = await withdrawAccount()
+            if (!withdrawResult.ok) {
+                notify('退会処理に失敗しました。' + (withdrawResult.error ? '\n' + withdrawResult.error : ''), 'error')
+                setWithdrawing(false)
+                return
+            }
       await supabase.auth.signOut()
       notify('退会処理が完了しました。ご利用ありがとうございました。')
       router.push('/')
@@ -225,7 +232,7 @@ export default function MyPage() {
             <div style={{ fontSize: 13, fontWeight: 700, color: '#262626', marginBottom: 6 }}>退会する</div>
             <div style={{ fontSize: 12, color: '#737373', lineHeight: 1.8, marginBottom: 16 }}>
               退会してもご予約履歴などのデータは保持されます。<br />
-              退会後は同じメールアドレスで再登録が可能です。
+              退会後は、同じメールアドレスでの再登録はできません。
             </div>
             <button
               onClick={handleWithdraw}

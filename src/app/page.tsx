@@ -1,6 +1,7 @@
 'use client'
 export const dynamic = 'force-dynamic'
 import { notify } from '@/lib/notify'
+import { DELETED_MESSAGE, loginErrorMessage } from '@/lib/auth-errors'
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import Link from 'next/link'
@@ -34,6 +35,13 @@ export default function HomePage() {
       setUser(data.user)
       if (data.user) {
         const { data: prof } = await supabase.from('profiles').select('*').eq('id', data.user.id).single()
+        // 退会済みのアカウントが、残っているログイン状態で入れないようにする
+        if (prof?.is_deleted) {
+          await supabase.auth.signOut()
+          setUser(null)
+          notify(DELETED_MESSAGE, 'error')
+          return
+        }
         setProfile(prof)
         if (prof?.role === 'salon') router.push('/dashboard')
       }
@@ -66,11 +74,15 @@ export default function HomePage() {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password })
       if (error) throw error
       const { data: prof } = await supabase.from('profiles').select('*').eq('id', data.user.id).single()
+      if (prof?.is_deleted) {
+        await supabase.auth.signOut()
+        throw new Error(DELETED_MESSAGE)
+      }
       setProfile(prof)
       setUser(data.user)
       if (prof?.role === 'salon') router.push('/dashboard')
     } catch (err: any) {
-      notify(err.message)
+      notify(loginErrorMessage(err), 'error')
     }
     setLoginLoading(false)
   }

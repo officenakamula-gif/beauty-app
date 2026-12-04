@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import './globals.css'
 import ToastHost from '@/components/ToastHost'
+import DialogHost from '@/components/DialogHost'
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://beauty-app-mhst.vercel.app'
 const description = '美容室・ネイル・エステなど、美容サロンをオンラインで探して予約できるサイトです。'
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <ToastHost />
+        <DialogHost />
       </body>
     </html>
   )
