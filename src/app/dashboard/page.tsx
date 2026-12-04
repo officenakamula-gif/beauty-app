@@ -2,6 +2,8 @@
 export const dynamic = 'force-dynamic'
 import { confirmDialog } from '@/lib/confirm'
 import { notify } from '@/lib/notify'
+import { withdrawAccount } from '@/lib/account'
+import { DELETED_MESSAGE } from '@/lib/auth-errors'
 import { calcPayout } from '@/lib/payout'
 import { notifyReservationEvent } from '@/lib/email'
 import { OPERATOR_NAME, SERVICE_NAME, CONTACT_EMAIL } from '@/lib/legal'
@@ -109,7 +111,8 @@ function DashboardContent() {
         const { data: { user } } = await supabase.auth.getUser()
         if (!user) { router.push('/auth'); return }
         setUser(user)
-        const { data: prof } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+        const { data: prof } = await supabase.from('profiles').select('role, is_deleted').eq('id', user.id).single()
+        if (prof?.is_deleted) { await supabase.auth.signOut(); notify(DELETED_MESSAGE, 'error'); router.push('/'); return }
         if (prof?.role !== 'salon') { router.push('/'); return }
         const { data: salonData } = await supabase.from('salons').select('*').eq('owner_id', user.id).maybeSingle()
         if (salonData) {
@@ -698,10 +701,12 @@ function DashboardContent() {
         if (!await confirmDialog('本当に退会しますか？')) return
         setWithdrawing(true)
         try {
-            await supabase.from('profiles').update({
-                is_deleted: true,
-                deleted_at: new Date().toISOString(),
-            }).eq('id', user.id)
+            const withdrawResult = await withdrawAccount()
+            if (!withdrawResult.ok) {
+                notify('退会処理に失敗しました。' + (withdrawResult.error ? '\n' + withdrawResult.error : ''), 'error')
+                setWithdrawing(false)
+                return
+            }
             await supabase.auth.signOut()
             notify('退会処理が完了しました。ご利用ありがとうございました。')
             router.push('/')
@@ -1091,7 +1096,7 @@ function DashboardContent() {
                             <div style={{ fontSize: 13, fontWeight: 700, color: '#262626', marginBottom: 6 }}>退会する</div>
                             <div style={{ fontSize: 12, color: '#737373', lineHeight: 1.8, marginBottom: 16 }}>
                                 退会してもサロン情報・予約データは保持されます。<br />
-                                退会後は同じメールアドレスで再登録が可能です。
+                                退会後は、同じメールアドレスでの再登録はできません。
                             </div>
                             <button onClick={handleWithdraw} disabled={withdrawing}
                                 style={{ fontSize: 12, color: '#C62828', border: '1.5px solid #FFCDD2', background: '#FFEBEE', padding: '8px 20px', borderRadius: 8, cursor: withdrawing ? 'not-allowed' : 'pointer', fontFamily: 'inherit', fontWeight: 700, opacity: withdrawing ? 0.6 : 1 }}>
