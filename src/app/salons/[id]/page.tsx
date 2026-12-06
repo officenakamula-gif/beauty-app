@@ -106,8 +106,9 @@ export default function SalonDetailPage() {
     setSalonPhotos(salonPhotoData || [])
     const { data: stylistPhotoData } = await supabase.from('stylist_photos').select('*').eq('salon_id', id).order('created_at', { ascending: false })
     setStylistPhotos(stylistPhotoData || [])
-    const { data: excData } = await supabase.from('salon_exceptions').select('*').eq('salon_id', id)
-    setSalonExceptions((excData || []).map((e: any) => ({ date: e.date, type: e.type, open_start: e.open_start, open_end: e.open_end })))
+    // 臨時休業などの例外日は、お客様からは直接読めないため、予約枠の判定用の関数から取得する
+    const { data: avail } = await supabase.rpc('get_salon_availability', { p_salon_id: id })
+    setSalonExceptions((avail?.exceptions || []).map((e: any) => ({ date: e.date, type: e.type, open_start: e.open_start, open_end: e.open_end })))
     const { data: { user: currentUser } } = await supabase.auth.getUser()
     if (currentUser) {
       const { data: blockData } = await supabase.from('blocks').select('id').eq('blocked_id', currentUser.id).eq('blocked_salon_id', id).maybeSingle()
@@ -121,25 +122,31 @@ export default function SalonDetailPage() {
 
   const loadAvailability = async (stylistId: string | null) => {
     setAvailabilityLoading(true)
-    const now = new Date()
-    const future = new Date(now.getTime() + 60 * 24 * 60 * 60 * 1000)
+    // スケジュール（営業時間）
     if (stylistId) {
       const { data: schData } = await supabase.from('stylist_schedules').select('*').eq('stylist_id', stylistId)
       setSchedules(schData || [])
-      const { data: resData } = await supabase.from('reservations').select('*, menus(duration)').eq('stylist_id', stylistId).not('status', 'in', '("cancelled","expired")').gte('reserved_at', now.toISOString()).lte('reserved_at', future.toISOString())
-      setReservations(resData || [])
-      const { data: blkData } = await supabase.from('stylist_blocks').select('*').eq('stylist_id', stylistId)
-      setStylistBlocks((blkData || []).map((b: any) => ({ date: b.date, is_all_day: b.is_all_day, block_start: b.block_start, block_end: b.block_end })))
     } else {
       const stylistIds = stylists.map(s => s.id)
       if (stylistIds.length > 0) {
         const { data: schData } = await supabase.from('stylist_schedules').select('*').in('stylist_id', stylistIds)
         setSchedules(schData || [])
-        const { data: blkData } = await supabase.from('stylist_blocks').select('*').in('stylist_id', stylistIds)
-        setStylistBlocks((blkData || []).map((b: any) => ({ date: b.date, is_all_day: b.is_all_day, block_start: b.block_start, block_end: b.block_end })))
-      } else { setSchedules([]); setStylistBlocks([]) }
-      const { data: resData } = await supabase.from('reservations').select('*, menus(duration)').eq('salon_id', id).is('stylist_id', null).not('status', 'in', '("cancelled","expired")').gte('reserved_at', now.toISOString()).lte('reserved_at', future.toISOString())
-      setReservations(resData || [])
+      } else { setSchedules([]) }
+    }
+    // 予約済みの時間帯・スタッフのブロックは、他のお客様の予約を含むため、個人情報を含まない形で返す関数から取得する
+    const { data: avail } = await supabase.rpc('get_salon_availability', { p_salon_id: id })
+    const allRes = (avail?.reservations || []).map((r: any) => ({
+      stylist_id: r.stylist_id, reserved_at: r.reserved_at, status: r.status, menus: { duration: r.duration },
+    }))
+    const allBlocks: any[] = avail?.stylist_blocks || []
+    const toBlock = (b: any) => ({ date: b.date, is_all_day: b.is_all_day, block_start: b.block_start, block_end: b.block_end })
+    if (stylistId) {
+      setReservations(allRes.filter((r: any) => r.stylist_id === stylistId))
+      setStylistBlocks(allBlocks.filter((b: any) => b.stylist_id === stylistId).map(toBlock))
+    } else {
+      const stylistIds = stylists.map(s => s.id)
+      setReservations(allRes.filter((r: any) => !r.stylist_id))
+      setStylistBlocks(allBlocks.filter((b: any) => stylistIds.includes(b.stylist_id)).map(toBlock))
     }
     setAvailabilityLoading(false)
   }
