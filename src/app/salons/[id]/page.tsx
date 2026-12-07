@@ -78,6 +78,7 @@ export default function SalonDetailPage() {
   const [isFirstVisit, setIsFirstVisit] = useState<boolean | null>(null)
   const [salonExceptions, setSalonExceptions] = useState<SalonException[]>([])
   const [stylistBlocks, setStylistBlocks] = useState<StylistBlock[]>([])
+  const [notFound, setNotFound] = useState(false)
 
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data }) => {
@@ -93,11 +94,14 @@ export default function SalonDetailPage() {
 
   const fetchSalonData = async () => {
     const { data: salonData } = await supabase.from('salons').select('*').eq('id', id).single()
-    if (salonData) {
-      setSalon(salonData)
-      saveRecentSalon({ id: salonData.id, name: salonData.name, area: salonData.area || '' })
-      setRecentSalons(loadRecentSalons())
+    if (!salonData) {
+      // 存在しない、または非公開（承認待ち・掲載停止・退会など）のサロン。以降のデータは読めないので、ここで終わる
+      setNotFound(true)
+      return
     }
+    setSalon(salonData)
+    saveRecentSalon({ id: salonData.id, name: salonData.name, area: salonData.area || '' })
+    setRecentSalons(loadRecentSalons())
     const { data: menuData } = await supabase.from('menus').select('*').eq('salon_id', id).order('price')
     setMenus(menuData || [])
     const { data: stylistData } = await supabase.from('stylists').select('*').eq('salon_id', id).eq('is_active', true)
@@ -323,8 +327,20 @@ export default function SalonDetailPage() {
   }
 
   if (!salon) return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ color: '#737373', fontSize: 13 }}>読み込み中...</div>
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+      {notFound ? (
+        <div style={{ textAlign: 'center', maxWidth: 360 }}>
+          <div style={{ fontSize: 16, fontWeight: 700, color: '#111', marginBottom: 10 }}>このサロンは見つかりません</div>
+          <p style={{ fontSize: 13, color: '#737373', lineHeight: 1.8, marginBottom: 20 }}>
+            掲載が終了した、現在は非公開になっている、またはURLが正しくない可能性があります。
+          </p>
+          <Link href="/" style={{ display: 'inline-block', fontSize: 13, fontWeight: 700, color: 'white', background: 'linear-gradient(45deg,#F77737,#E1306C,#833AB4,#5851DB)', padding: '10px 24px', borderRadius: 10, textDecoration: 'none' }}>
+            サロン一覧へ戻る
+          </Link>
+        </div>
+      ) : (
+        <div style={{ color: '#737373', fontSize: 13 }}>読み込み中...</div>
+      )}
     </div>
   )
 
