@@ -18,6 +18,9 @@ const GENRES = [
 export default function HomePage() {
   const [profile, setProfile] = useState<any>(null)
   const [salons, setSalons] = useState<any[]>([])
+  const [salonsLoaded, setSalonsLoaded] = useState(false)
+  // 検索結果が0件のとき、公開中のサロンが「そもそも0件」かどうか（条件の問題ではないか）を知るための件数
+  const [totalPublished, setTotalPublished] = useState<number | null>(null)
   const [search, setSearch] = useState('')
   const [selectedRegion, setSelectedRegion] = useState('')
   const [selectedPref, setSelectedPref] = useState('')
@@ -58,6 +61,13 @@ export default function HomePage() {
     if (selectedSubGenre) query = query.eq('sub_genre', selectedSubGenre)
     const { data } = await query.order('created_at', { ascending: false })
     setSalons(data || [])
+    if (!data || data.length === 0) {
+      const { count } = await supabase.from('salons').select('id', { count: 'exact', head: true }).eq('is_active', true)
+      setTotalPublished(count ?? null)
+    } else {
+      setTotalPublished(null)
+    }
+    setSalonsLoaded(true)
   }
 
   const handleGoogleLogin = async () => {
@@ -308,7 +318,22 @@ export default function HomePage() {
           </div>
 
           {/* Salon cards */}
-          {salons.length === 0 ? (
+          {!salonsLoaded ? (
+            <div style={{ background: 'white', borderRadius: 16, border: '1px solid #DBDBDB', padding: 48, textAlign: 'center', color: '#737373' }}>
+              読み込み中...
+            </div>
+          ) : salons.length === 0 && totalPublished === 0 ? (
+            // 検索条件のせいではなく、公開中のサロンが、まだ1件もないとき
+            <div style={{ background: 'white', borderRadius: 16, border: '1px solid #DBDBDB', padding: 48, textAlign: 'center', color: '#737373' }}>
+              <div style={{ fontSize: 16, fontWeight: 700, color: '#111', marginBottom: 10 }}>現在、掲載準備中です</div>
+              <p style={{ fontSize: 13, lineHeight: 1.9, marginBottom: 18 }}>
+                サロンの掲載を準備しています。公開まで、もうしばらくお待ちください。
+              </p>
+              <Link href="/auth" style={{ fontSize: 13, fontWeight: 700, color: '#E1306C', textDecoration: 'underline' }}>
+                サロンの掲載をご希望の方は、こちらから登録できます
+              </Link>
+            </div>
+          ) : salons.length === 0 ? (
             <div style={{ background: 'white', borderRadius: 16, border: '1px solid #DBDBDB', padding: 48, textAlign: 'center', color: '#737373' }}>
               サロンが見つかりません。条件を変えて検索してみてください。
             </div>
