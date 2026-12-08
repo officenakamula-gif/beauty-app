@@ -106,7 +106,7 @@ export default function MyPage() {
   const gradText = { background: 'linear-gradient(45deg,#F77737,#E1306C,#833AB4,#5851DB)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' } as any
 
   const ShareButtons = ({ salonId, salonName, menuName }: { salonId: string, salonName: string, menuName: string }) => {
-    const salonUrl = `https://beauty-app-mhst.vercel.app/salons/${salonId}`
+    const salonUrl = `${window.location.origin}/salons/${salonId}`  // 現在開いているサイトのURL（ドメインを変えても、そのまま動く）
     const shareText = `✂️ ${salonName} で ${menuName} を体験しました！\n${salonUrl}\n#SalonDeBeauty`
     const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}`
     return (
