@@ -2,7 +2,8 @@
 export const OPERATOR_NAME = '合同会社DAMMIT'
 export const SERVICE_NAME = 'Salon de Beauty'
 
-// 独自ドメイン取得後は、ここだけを書き換える（全ページに反映される）
-export const CONTACT_EMAIL = 'officenakamula@gmail.com'
+// 問い合わせ先（ここだけを書き換えれば、全ページに反映される）
+// info@sdb.beauty は、ImprovMX で、運営者の受信箱に転送している
+export const CONTACT_EMAIL = 'info@sdb.beauty'
 
-export const LEGAL_UPDATED_AT = '2026年12月3日'
+export const LEGAL_UPDATED_AT = '2026年12月8日'
