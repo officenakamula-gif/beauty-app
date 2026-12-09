@@ -169,10 +169,10 @@ export default function AdminPage() {
     setSalons(salons.map(s => s.id === salonId ? { ...s, is_active: true, status: 'active' } : s))
     // 承認メール送信
     await sendEmail(ownerEmail,
-      '【Salon de Beauty】サロン掲載が承認されました',
+      '【Salon de beauty】サロン掲載が承認されました',
       `<div style="font-family:sans-serif;max-width:500px;margin:0 auto;">
         <div style="background:linear-gradient(45deg,#F77737,#E1306C,#833AB4,#5851DB);padding:20px;text-align:center;">
-          <h1 style="color:white;margin:0;font-size:20px;">Salon de Beauty</h1>
+          <h1 style="color:white;margin:0;font-size:20px;">Salon de beauty</h1>
         </div>
         <div style="padding:24px;">
           <p style="font-size:18px;font-weight:bold;color:#2E7D32;">✅ サロン掲載が承認されました！</p>
@@ -194,10 +194,10 @@ export default function AdminPage() {
     await supabase.from('salons').update({ is_active: false, status: 'rejected' }).eq('id', salonId)
     setSalons(salons.map(s => s.id === salonId ? { ...s, is_active: false, status: 'rejected' } : s))
     await sendEmail(ownerEmail,
-      '【Salon de Beauty】サロン掲載申請について',
+      '【Salon de beauty】サロン掲載申請について',
       `<div style="font-family:sans-serif;max-width:500px;margin:0 auto;">
         <div style="background:linear-gradient(45deg,#F77737,#E1306C,#833AB4,#5851DB);padding:20px;text-align:center;">
-          <h1 style="color:white;margin:0;font-size:20px;">Salon de Beauty</h1>
+          <h1 style="color:white;margin:0;font-size:20px;">Salon de beauty</h1>
         </div>
         <div style="padding:24px;">
           <p style="font-size:16px;font-weight:bold;color:#C62828;">サロン掲載申請の審査結果</p>
@@ -296,17 +296,17 @@ export default function AdminPage() {
       })
 
       // メール送信
-      const subject = `【Salon de Beauty】${notifyForm.title}`
+      const subject = `【Salon de beauty】${notifyForm.title}`
       const html = `
         <div style="font-family:sans-serif;max-width:500px;margin:0 auto;">
           <div style="background:linear-gradient(45deg,#F77737,#E1306C,#833AB4,#5851DB);padding:20px;text-align:center;">
-            <h1 style="color:white;margin:0;font-size:20px;">Salon de Beauty</h1>
+            <h1 style="color:white;margin:0;font-size:20px;">Salon de beauty</h1>
           </div>
           <div style="padding:24px;">
             <h2 style="font-size:16px;color:#111;margin-bottom:12px;">${notifyForm.title}</h2>
             <div style="font-size:14px;color:#444;line-height:1.8;white-space:pre-wrap;">${notifyForm.body}</div>
             <hr style="margin:24px 0;border:none;border-top:1px solid #DBDBDB;" />
-            <p style="font-size:11px;color:#9ca3af;">Salon de Beauty 運営事務局</p>
+            <p style="font-size:11px;color:#9ca3af;">Salon de beauty 運営事務局</p>
           </div>
         </div>
       `
@@ -390,7 +390,7 @@ export default function AdminPage() {
       {/* Header */}
       <header style={{ background: 'white', borderBottom: '1px solid #DBDBDB', padding: '0 32px', height: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Link href="/" style={{ fontSize: 18, fontWeight: 700, textDecoration: 'none', ...gradText }}>Salon de Beauty</Link>
+          <Link href="/" style={{ fontSize: 18, fontWeight: 700, textDecoration: 'none', ...gradText }}>Salon de beauty</Link>
           <span style={{ fontSize: 11, fontWeight: 700, background: '#FFEBEE', color: '#C62828', padding: '2px 10px', borderRadius: 100 }}>管理者</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>

@@ -145,13 +145,13 @@ export default function HomePage() {
     <div style={{ minHeight: '100vh', background: '#FAFAFA' }}>
       {/* 上部バー */}
       <div style={{ background: '#333', color: '#ccc', fontSize: 11, textAlign: 'center', padding: '5px 0', letterSpacing: '0.03em' }}>
-        美容サロンの検索・予約サイト｜Salon de Beauty
+        美容サロンの検索・予約サイト｜Salon de beauty
       </div>
 
       {/* Header */}
       <header style={s.header} className="sp-header">
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' as const }}>
-          <div style={s.logo}>Salon de Beauty</div>
+          <div style={s.logo}>Salon de beauty</div>
           <div className="sp-hide" style={{ fontSize: 11, color: '#737373', letterSpacing: '0.04em', whiteSpace: 'nowrap' as const }}>
             〜サロンドビューティ〜　上質な美容体験を、あなたの街で
           </div>
@@ -477,7 +477,7 @@ export default function HomePage() {
               ベータ期間中・完全無料
             </div>
             <div style={{ fontSize: 26, fontWeight: 700, color: 'white', lineHeight: 1.5, marginBottom: 12 }}>
-              あなたのサロンを<br />Salon de Beautyに掲載しませんか
+              あなたのサロンを<br />Salon de beautyに掲載しませんか
             </div>
             <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.8)', lineHeight: 1.9, marginBottom: 28 }}>
               月額数万円の予約サービスと同じ機能を、今なら無料で。<br />
@@ -508,7 +508,7 @@ export default function HomePage() {
           <div style={{ background: 'white', borderLeft: '3px solid #E1306C', borderRadius: '0 12px 12px 0', padding: '18px 22px', marginBottom: 32 }}>
             <div style={{ fontSize: 13, color: '#555', lineHeight: 2.2 }}>
               大手予約サービスの月額は<span style={{ fontWeight: 700, color: '#111' }}>数万円〜10万円以上</span>が一般的です。<br />
-              Salon de Beautyなら同等の機能を<span style={{ fontWeight: 700, color: '#E1306C' }}>ベータ期間中は完全無料</span>で利用できます。<br />
+              Salon de beautyなら同等の機能を<span style={{ fontWeight: 700, color: '#E1306C' }}>ベータ期間中は完全無料</span>で利用できます。<br />
               ベータ期間終了後も<span style={{ fontWeight: 700, color: '#111' }}>無料プランは継続</span>、有料プランも相場より大幅に安く提供予定です。<br />
               <span style={{ fontSize: 11, color: '#BDBDBD' }}>※ベータ期間の終了時期は未定です。終了の際は事前にメールでお知らせします。</span>
             </div>
@@ -587,7 +587,7 @@ export default function HomePage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap' as const, gap: 24, marginBottom: 24 }}>
             <div>
               <div style={{ fontSize: 18, fontWeight: 700, background: 'linear-gradient(45deg,#F77737,#E1306C,#833AB4,#5851DB)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text', marginBottom: 8 }}>
-                Salon de Beauty
+                Salon de beauty
               </div>
               <div style={{ fontSize: 12, color: '#777', lineHeight: 1.8 }}>
                 美容サロンの検索・予約サイト
@@ -613,7 +613,7 @@ export default function HomePage() {
             </div>
           </div>
           <div style={{ borderTop: '1px solid #333', paddingTop: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' as const, gap: 12 }}>
-            <div style={{ fontSize: 11, color: '#555' }}>© 2026 Salon de Beauty. All rights reserved.</div>
+            <div style={{ fontSize: 11, color: '#555' }}>© 2026 Salon de beauty. All rights reserved.</div>
             <div className="sp-footer-nav" style={{ display: 'flex', gap: 20 }}>
               <Link href="/terms" style={{ fontSize: 11, color: '#555', textDecoration: 'none' }}>利用規約</Link>
               <Link href="/privacy" style={{ fontSize: 11, color: '#555', textDecoration: 'none' }}>プライバシーポリシー</Link>

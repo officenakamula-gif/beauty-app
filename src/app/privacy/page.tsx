@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { OPERATOR_NAME, SERVICE_NAME, CONTACT_EMAIL, LEGAL_UPDATED_AT } from '@/lib/legal'
+import { SERVICE_NAME, CONTACT_EMAIL, LEGAL_UPDATED_AT } from '@/lib/legal'
 
 const grad = 'linear-gradient(45deg,#F77737,#E1306C,#833AB4,#5851DB)'
 const gradText: any = { background: grad, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }
@@ -9,10 +9,10 @@ export default function PrivacyPage() {
   return (
     <div style={{ minHeight: '100vh', background: '#FAFAFA' }}>
       <div style={{ background: '#333', color: '#ccc', fontSize: 11, textAlign: 'center', padding: '5px 0' }}>
-        美容サロンの検索・予約サイト｜Salon de Beauty
+        美容サロンの検索・予約サイト｜Salon de beauty
       </div>
       <header className="sp-header" style={{ background: 'white', borderBottom: '1px solid #DBDBDB', padding: '0 32px', height: 56, display: 'flex', alignItems: 'center' }}>
-        <Link href="/" style={{ fontSize: 20, fontWeight: 700, textDecoration: 'none', ...gradText }}>Salon de Beauty</Link>
+        <Link href="/" style={{ fontSize: 20, fontWeight: 700, textDecoration: 'none', ...gradText }}>Salon de beauty</Link>
       </header>
 
       <div className="sp-content-main" style={{ maxWidth: 760, margin: '0 auto', padding: '40px 32px 80px' }}>
@@ -22,7 +22,7 @@ export default function PrivacyPage() {
         {[
           {
             title: 'はじめに',
-            body: `${OPERATOR_NAME}（以下「運営者」）は、「${SERVICE_NAME}」（以下「本サービス」）における利用者の個人情報を、個人情報の保護に関する法律その他の関係法令を遵守し、以下のとおり取り扱います。`
+            body: `${SERVICE_NAME}（以下「運営者」）は、「${SERVICE_NAME}」（以下「本サービス」）における利用者の個人情報を、個人情報の保護に関する法律その他の関係法令を遵守し、以下のとおり取り扱います。`
           },
           {
             title: '1. 取得する情報',
@@ -66,7 +66,7 @@ export default function PrivacyPage() {
           },
           {
             title: '11. 事業者情報・お問い合わせ窓口',
-            body: `事業者：${OPERATOR_NAME}\nサービス名：${SERVICE_NAME}\nお問い合わせ：${CONTACT_EMAIL}`
+            body: `事業者・サービス名：${SERVICE_NAME}\nお問い合わせ：${CONTACT_EMAIL}`
           },
         ].map(section => (
           <div key={section.title} style={{ marginBottom: 32 }}>
@@ -86,7 +86,7 @@ export default function PrivacyPage() {
           <Link href="/privacy" style={{ color: '#777', textDecoration: 'none', margin: '0 12px' }}>プライバシーポリシー</Link>
           <Link href="/guide" style={{ color: '#777', textDecoration: 'none', margin: '0 12px' }}>ご利用ガイド</Link>
         </div>
-        <div style={{ fontSize: 11, color: '#555' }}>© 2026 {OPERATOR_NAME} All rights reserved.</div>
+        <div style={{ fontSize: 11, color: '#555' }}>© 2026 {SERVICE_NAME}. All rights reserved.</div>
       </footer>
     </div>
   )
