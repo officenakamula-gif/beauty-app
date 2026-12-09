@@ -15,10 +15,10 @@ export default function UserManualPage() {
   return (
     <div style={{ minHeight: '100vh', background: '#FAFAFA' }}>
       <div style={{ background: '#333', color: '#ccc', fontSize: 11, textAlign: 'center', padding: '5px 0' }}>
-        美容サロンの検索・予約サイト｜Salon de Beauty
+        美容サロンの検索・予約サイト｜Salon de beauty
       </div>
       <header className="sp-header" style={{ background: 'white', borderBottom: '1px solid #DBDBDB', padding: '0 32px', height: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Link href="/" style={{ fontSize: 20, fontWeight: 700, textDecoration: 'none', ...gradText }}>Salon de Beauty</Link>
+        <Link href="/" style={{ fontSize: 20, fontWeight: 700, textDecoration: 'none', ...gradText }}>Salon de beauty</Link>
         <Link href="/guide" style={{ fontSize: 12, color: '#737373', textDecoration: 'none' }}>ご利用ガイドへ</Link>
       </header>
 
@@ -27,7 +27,7 @@ export default function UserManualPage() {
         <div style={{ marginBottom: 40 }}>
           <div style={{ ...badge, marginBottom: 12 }}>ユーザー向け</div>
           <h1 style={{ fontSize: 26, fontWeight: 700, marginBottom: 8, lineHeight: 1.3, ...gradText }}>ユーザーマニュアル</h1>
-          <p style={{ fontSize: 13, color: '#737373', lineHeight: 1.8 }}>Salon de Beautyの使い方を詳しくご説明します。サロンの検索から予約、マイページの管理まで、すべての機能をご確認いただけます。</p>
+          <p style={{ fontSize: 13, color: '#737373', lineHeight: 1.8 }}>Salon de beautyの使い方を詳しくご説明します。サロンの検索から予約、マイページの管理まで、すべての機能をご確認いただけます。</p>
           <div style={{ background: 'white', border: '1px solid #DBDBDB', borderRadius: 12, padding: '16px 20px', marginTop: 20 }}>
             <div style={{ fontSize: 12, fontWeight: 700, color: '#333', marginBottom: 10 }}>目次</div>
             {[
@@ -225,7 +225,7 @@ export default function UserManualPage() {
           { q: 'メールアドレスを変更したい', a: '現在、マイページからのメールアドレス変更には対応しておりません。変更をご希望の場合はお問い合わせください。' },
           { q: 'パスワードを忘れた', a: 'ログイン画面の「パスワードを忘れた方」リンクからパスワードの再設定メールを送信できます。' },
           { q: '予約確認メールが届かない', a: '迷惑メールフォルダをご確認ください。それでも届かない場合はマイページで予約状況を直接ご確認いただけます。' },
-          { q: '予約のキャンセル料はかかりますか？', a: 'Salon de Beautyとしてのキャンセル料は設定していませんが、サロンによって独自のキャンセルポリシーがある場合があります。詳細は各サロンにご確認ください。' },
+          { q: '予約のキャンセル料はかかりますか？', a: 'Salon de beautyとしてのキャンセル料は設定していませんが、サロンによって独自のキャンセルポリシーがある場合があります。詳細は各サロンにご確認ください。' },
           { q: '同じ日に複数の予約はできますか？', a: 'システム上は同日の複数予約が可能ですが、時間が重複する予約はご注意ください。' },
           { q: '申請から3日経ってもサロンから連絡がない', a: '3日（72時間）以内にサロンが承認しない場合、予約は自動的に「期限切れ」となります。別の日程や別サロンでの予約をお試しください。' },
           { q: 'ブロックしたサロンを元に戻したい', a: 'サロン詳細ページに直接アクセスし、「ブロックを解除する」ボタンをクリックしてください。' },
@@ -255,7 +255,7 @@ export default function UserManualPage() {
           <Link href="/manual/user" style={{ color: '#777', textDecoration: 'none', margin: '0 12px' }}>ユーザーマニュアル</Link>
           <Link href="/manual/salon" style={{ color: '#777', textDecoration: 'none', margin: '0 12px' }}>サロンマニュアル</Link>
         </div>
-        <div style={{ fontSize: 11, color: '#555' }}>© 2026 Salon de Beauty. All rights reserved.</div>
+        <div style={{ fontSize: 11, color: '#555' }}>© 2026 Salon de beauty. All rights reserved.</div>
       </footer>
     </div>
   )

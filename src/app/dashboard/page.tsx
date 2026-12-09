@@ -6,7 +6,7 @@ import { withdrawAccount } from '@/lib/account'
 import { DELETED_MESSAGE } from '@/lib/auth-errors'
 import { calcPayout } from '@/lib/payout'
 import { notifyReservationEvent } from '@/lib/email'
-import { OPERATOR_NAME, SERVICE_NAME, CONTACT_EMAIL } from '@/lib/legal'
+import { SERVICE_NAME, CONTACT_EMAIL } from '@/lib/legal'
 import { useEffect, useState, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -646,7 +646,7 @@ function DashboardContent() {
         const payDueDate = `${nextYear}年${mon === 12 ? 1 : mon + 1}月${payLastDay}日`
 
         const issuerBlock = [
-            ['発行者', `${OPERATOR_NAME}（${SERVICE_NAME}）`],
+            ['発行者', SERVICE_NAME],
             ['連絡先', CONTACT_EMAIL],
             ['発行日', issueDate],
             ['対象期間', period],
@@ -742,7 +742,7 @@ function DashboardContent() {
     return (
         <div style={{ minHeight: '100vh', background: '#FAFAFA' }}>
             <header className="sp-header" style={{ background: 'white', borderBottom: '1px solid #DBDBDB', padding: '0 32px', height: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <Link href="/" style={{ fontSize: 20, fontWeight: 700, textDecoration: 'none', ...gradText }}>Salon de Beauty</Link>
+                <Link href="/" style={{ fontSize: 20, fontWeight: 700, textDecoration: 'none', ...gradText }}>Salon de beauty</Link>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                     <span style={{ fontSize: 12, color: '#737373' }}>{user?.email}</span>
                     <button onClick={() => router.push('/')} style={{ fontSize: 12, border: '1.5px solid #DBDBDB', background: 'none', padding: '6px 14px', borderRadius: 8, cursor: 'pointer', fontFamily: 'inherit', color: '#262626' }}>トップへ</button>
@@ -801,7 +801,7 @@ function DashboardContent() {
 
                             <div style={{ marginBottom: 14 }}>
                                 <label style={labelStyle}>サロン名 *</label>
-                                <input value={salonForm.name} onChange={e => setSalonForm({ ...salonForm, name: e.target.value })} placeholder="例：SALON de BEAUTÉ" style={inputStyle} />
+                                <input value={salonForm.name} onChange={e => setSalonForm({ ...salonForm, name: e.target.value })} placeholder="例：ヘアサロン ○○" style={inputStyle} />
                             </div>
                             <div style={{ marginBottom: 14 }}>
                                 <label style={labelStyle}>大カテゴリ *</label>

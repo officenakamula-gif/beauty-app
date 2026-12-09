@@ -11,15 +11,15 @@ export default function GuidePage() {
   return (
     <div style={{ minHeight: '100vh', background: '#FAFAFA' }}>
       <div style={{ background: '#333', color: '#ccc', fontSize: 11, textAlign: 'center', padding: '5px 0' }}>
-        美容サロンの検索・予約サイト｜Salon de Beauty
+        美容サロンの検索・予約サイト｜Salon de beauty
       </div>
       <header className="sp-header" style={{ background: 'white', borderBottom: '1px solid #DBDBDB', padding: '0 32px', height: 56, display: 'flex', alignItems: 'center' }}>
-        <Link href="/" style={{ fontSize: 20, fontWeight: 700, textDecoration: 'none', ...gradText }}>Salon de Beauty</Link>
+        <Link href="/" style={{ fontSize: 20, fontWeight: 700, textDecoration: 'none', ...gradText }}>Salon de beauty</Link>
       </header>
 
       <div className="sp-content-main" style={{ maxWidth: 760, margin: '0 auto', padding: '40px 32px 80px' }}>
         <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 8, ...gradText }}>ご利用ガイド</h1>
-        <p style={{ fontSize: 13, color: '#737373', marginBottom: 40 }}>Salon de Beautyのご利用方法をご説明します。</p>
+        <p style={{ fontSize: 13, color: '#737373', marginBottom: 40 }}>Salon de beautyのご利用方法をご説明します。</p>
 
         {/* ユーザー向け */}
         <div style={{ fontSize: 18, fontWeight: 700, color: '#111', marginBottom: 16 }}>ユーザーの方</div>
@@ -91,7 +91,7 @@ export default function GuidePage() {
           <Link href="/manual/user" style={{ color: '#777', textDecoration: 'none', margin: '0 12px' }}>ユーザーマニュアル</Link>
           <Link href="/manual/salon" style={{ color: '#777', textDecoration: 'none', margin: '0 12px' }}>サロンマニュアル</Link>
         </div>
-        <div style={{ fontSize: 11, color: '#555' }}>© 2026 Salon de Beauty. All rights reserved.</div>
+        <div style={{ fontSize: 11, color: '#555' }}>© 2026 Salon de beauty. All rights reserved.</div>
       </footer>
     </div>
   )

@@ -8,8 +8,8 @@
 
 | 項目 | 内容 |
 |---|---|
-| 名称 | Salon de Beauty（美容サロン予約サイト）。リポジトリ名は beauty-app |
-| 運営 | 合同会社DAMMIT |
+| 名称 | Salon de beauty（美容サロン予約サイト。**正式表記は、beauty の b を小文字**）。リポジトリ名は beauty-app |
+| 運営 | 合同会社DAMMIT（**運営会社名は、サイト上には表示しない**。サイト上の運営者の表記は、「Salon de beauty」） |
 | 技術 | Next.js 16（App Router, Turbopack）/ React 19 / TypeScript / Tailwind 4 |
 | DB・認証 | Supabase（プロジェクトID: xrxcmwkzvvcedsyfasbi、リージョンは東京） |
 | メール | Resend（`/api/send-email`）。認証メールはSupabase標準 |
@@ -53,7 +53,7 @@
 | 永久BAN | 管理者のみ。ログイン禁止、全端末のセッションを破棄、サロンは非公開、同じメールアドレス（`+タグ`・大文字小文字・Gmailのドットの違いを含む）での新規登録は、DBのトリガーで拒否。解除は管理者のみ。履歴は `moderation_log` |
 | 問い合わせ先 | `info@sdb.beauty`（ImprovMXで運営者の受信箱に転送）。`src/lib/legal.ts` の `CONTACT_EMAIL` に集約 |
 | ドメイン | `sdb.beauty`（取得済み。バリュードメイン）。サイトの正式なURLは `https://www.sdb.beauty`（`sdb.beauty` は www へ転送）。Vercelのプロジェクト beauty-app-mhst に設定済み |
-| メール | 送信は Resend（`sdb.beauty`、東京リージョン、DKIM/SPF認証済み、DMARC設定済み）。送信元 `Salon de Beauty <noreply@sdb.beauty>`、返信先 `info@sdb.beauty`。認証メールは Supabase のカスタムSMTP（Resend）で、日本語の文面。受信は ImprovMX（MXをルートに追加）で、`info@sdb.beauty` → 運営者の受信箱に転送 |
+| メール | 送信は Resend（`sdb.beauty`、東京リージョン、DKIM/SPF認証済み、DMARC設定済み）。送信元 `Salon de beauty <noreply@sdb.beauty>`、返信先 `info@sdb.beauty`。認証メールは Supabase のカスタムSMTP（Resend）で、日本語の文面。受信は ImprovMX（MXをルートに追加）で、`info@sdb.beauty` → 運営者の受信箱に転送 |
 | テストデータ | 本番のテスト用サロン9件（デモ等を含む）は、削除せず非公開のまま保持。確認用の常設セットとして、`テストサロン` と、そのオーナー・お客様のテスト用アカウントを使う |
 
 ---
@@ -155,7 +155,7 @@
 ## 7. 新しいチャットへの指示書（ここからコピーして貼る）
 
 ```
-beauty-app（Salon de Beauty）の作業を引き継ぎます。リポジトリ直下の HANDOFF.md を読んで、現状を把握してください。
+beauty-app（Salon de beauty）の作業を引き継ぎます。リポジトリ直下の HANDOFF.md を読んで、現状を把握してください。
 
 前提:
 - コミットメッセージは日本語。モバイル対応は、CSSクラスと@mediaのみ（既存のインラインstyleは変更しない）。

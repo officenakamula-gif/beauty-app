@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { OPERATOR_NAME, SERVICE_NAME, CONTACT_EMAIL, LEGAL_UPDATED_AT } from '@/lib/legal'
+import { SERVICE_NAME, CONTACT_EMAIL, LEGAL_UPDATED_AT } from '@/lib/legal'
 
 const grad = 'linear-gradient(45deg,#F77737,#E1306C,#833AB4,#5851DB)'
 const gradText: any = { background: grad, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }
@@ -9,10 +9,10 @@ export default function TermsPage() {
   return (
     <div style={{ minHeight: '100vh', background: '#FAFAFA' }}>
       <div style={{ background: '#333', color: '#ccc', fontSize: 11, textAlign: 'center', padding: '5px 0' }}>
-        美容サロンの検索・予約サイト｜Salon de Beauty
+        美容サロンの検索・予約サイト｜Salon de beauty
       </div>
       <header className="sp-header" style={{ background: 'white', borderBottom: '1px solid #DBDBDB', padding: '0 32px', height: 56, display: 'flex', alignItems: 'center' }}>
-        <Link href="/" style={{ fontSize: 20, fontWeight: 700, textDecoration: 'none', ...gradText }}>Salon de Beauty</Link>
+        <Link href="/" style={{ fontSize: 20, fontWeight: 700, textDecoration: 'none', ...gradText }}>Salon de beauty</Link>
       </header>
 
       <div className="sp-content-main" style={{ maxWidth: 760, margin: '0 auto', padding: '40px 32px 80px' }}>
@@ -22,7 +22,7 @@ export default function TermsPage() {
         {[
           {
             title: '第1条（適用）',
-            body: `本規約は、${OPERATOR_NAME}（以下「運営者」）が提供する「${SERVICE_NAME}」（以下「本サービス」）の利用条件を定めるものです。\n本サービスを利用するすべての方（一般ユーザーおよびサロンオーナー。以下あわせて「利用者」）は、本規約に同意したうえで本サービスをご利用ください。`
+            body: `本規約は、${SERVICE_NAME}（以下「運営者」）が提供する「${SERVICE_NAME}」（以下「本サービス」）の利用条件を定めるものです。\n本サービスを利用するすべての方（一般ユーザーおよびサロンオーナー。以下あわせて「利用者」）は、本規約に同意したうえで本サービスをご利用ください。`
           },
           {
             title: '第2条（本サービスの位置づけ）',
@@ -88,7 +88,7 @@ export default function TermsPage() {
         ))}
 
         <div style={{ borderTop: '1px solid #DBDBDB', paddingTop: 24, marginTop: 40 }}>
-          <p style={{ fontSize: 12, color: '#737373' }}>運営者：{OPERATOR_NAME}（サービス名：{SERVICE_NAME}）</p>
+          <p style={{ fontSize: 12, color: '#737373' }}>運営者：{SERVICE_NAME}</p>
           <p style={{ fontSize: 12, color: '#737373', marginTop: 4 }}>お問い合わせ：{CONTACT_EMAIL}</p>
         </div>
       </div>
@@ -99,7 +99,7 @@ export default function TermsPage() {
           <Link href="/privacy" style={{ color: '#777', textDecoration: 'none', margin: '0 12px' }}>プライバシーポリシー</Link>
           <Link href="/guide" style={{ color: '#777', textDecoration: 'none', margin: '0 12px' }}>ご利用ガイド</Link>
         </div>
-        <div style={{ fontSize: 11, color: '#555' }}>© 2026 {OPERATOR_NAME} All rights reserved.</div>
+        <div style={{ fontSize: 11, color: '#555' }}>© 2026 {SERVICE_NAME}. All rights reserved.</div>
       </footer>
     </div>
   )

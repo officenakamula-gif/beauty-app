@@ -21,7 +21,7 @@ const sendViaResend = async (to: string, subject: string, html: string): Promise
       'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
     },
     body: JSON.stringify({
-      from: process.env.RESEND_FROM || 'BeautyBook <onboarding@resend.dev>',
+      from: process.env.RESEND_FROM || 'Salon de beauty <onboarding@resend.dev>',
       // 返信先（任意）。送信元が noreply の場合に、お客様の返信が、問い合わせ窓口に届くようにする
       ...(process.env.RESEND_REPLY_TO ? { reply_to: process.env.RESEND_REPLY_TO } : {}),
       to,

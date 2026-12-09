@@ -197,7 +197,7 @@ export default function MyPage() {
   return (
     <div style={{ minHeight: '100vh', background: '#FAFAFA' }}>
       <header className="sp-header" style={{ background: 'white', borderBottom: '1px solid #DBDBDB', padding: '0 32px', height: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Link href="/" style={{ fontSize: 20, fontWeight: 700, textDecoration: 'none', ...gradText }}>Salon de Beauty</Link>
+        <Link href="/" style={{ fontSize: 20, fontWeight: 700, textDecoration: 'none', ...gradText }}>Salon de beauty</Link>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <span className="sp-hide" style={{ fontSize: 12, color: '#737373' }}>{user?.email}</span>
           <button onClick={async () => { await supabase.auth.signOut(); router.push('/') }}

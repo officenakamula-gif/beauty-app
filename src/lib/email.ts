@@ -47,11 +47,11 @@ export const sendEmailToSalonOwner = (salonId: string, subject: string, html: st
 export const emailTemplates = {
   // ユーザー → 予約申請確認
   reservationPending: (salonName: string, menuName: string, date: string) => ({
-    subject: `【Salon de Beauty】${salonName}への予約を受け付けました`,
+    subject: `【Salon de beauty】${salonName}への予約を受け付けました`,
     html: `
       <div style="font-family:sans-serif;max-width:500px;margin:0 auto;">
         <div style="background:linear-gradient(45deg,#F77737,#E1306C,#833AB4,#5851DB);padding:20px;text-align:center;">
-          <h1 style="color:white;margin:0;font-size:20px;">Salon de Beauty</h1>
+          <h1 style="color:white;margin:0;font-size:20px;">Salon de beauty</h1>
         </div>
         <div style="padding:24px;">
           <p>予約を受け付けました。サロンからの承認をお待ちください。</p>
@@ -69,11 +69,11 @@ export const emailTemplates = {
 
   // ユーザー → 予約承認（確定）
   reservationConfirmed: (salonName: string, menuName: string, date: string) => ({
-    subject: `【Salon de Beauty】予約が確定しました！`,
+    subject: `【Salon de beauty】予約が確定しました！`,
     html: `
       <div style="font-family:sans-serif;max-width:500px;margin:0 auto;">
         <div style="background:linear-gradient(45deg,#F77737,#E1306C,#833AB4,#5851DB);padding:20px;text-align:center;">
-          <h1 style="color:white;margin:0;font-size:20px;">Salon de Beauty</h1>
+          <h1 style="color:white;margin:0;font-size:20px;">Salon de beauty</h1>
         </div>
         <div style="padding:24px;">
           <p style="font-size:18px;font-weight:bold;color:#E1306C;">✅ 予約が確定しました！</p>
@@ -90,11 +90,11 @@ export const emailTemplates = {
 
   // ユーザー → キャンセル・タイムアウト通知
   reservationCancelled: (salonName: string, menuName: string, date: string, reason: 'cancelled' | 'expired' | 'user_cancelled') => ({
-    subject: `【Salon de Beauty】予約が${reason === 'expired' ? 'タイムアウト' : 'キャンセル'}になりました`,
+    subject: `【Salon de beauty】予約が${reason === 'expired' ? 'タイムアウト' : 'キャンセル'}になりました`,
     html: `
       <div style="font-family:sans-serif;max-width:500px;margin:0 auto;">
         <div style="background:linear-gradient(45deg,#F77737,#E1306C,#833AB4,#5851DB);padding:20px;text-align:center;">
-          <h1 style="color:white;margin:0;font-size:20px;">Salon de Beauty</h1>
+          <h1 style="color:white;margin:0;font-size:20px;">Salon de beauty</h1>
         </div>
         <div style="padding:24px;">
           <p style="font-size:18px;font-weight:bold;color:#6b7280;">
@@ -116,11 +116,11 @@ export const emailTemplates = {
 
   // サロン → 新規予約申請通知
   newReservation: (userEmail: string, menuName: string, date: string) => ({
-    subject: `【Salon de Beauty】新しい予約申請が届きました`,
+    subject: `【Salon de beauty】新しい予約申請が届きました`,
     html: `
       <div style="font-family:sans-serif;max-width:500px;margin:0 auto;">
         <div style="background:linear-gradient(45deg,#F77737,#E1306C,#833AB4,#5851DB);padding:20px;text-align:center;">
-          <h1 style="color:white;margin:0;font-size:20px;">Salon de Beauty</h1>
+          <h1 style="color:white;margin:0;font-size:20px;">Salon de beauty</h1>
         </div>
         <div style="padding:24px;">
           <p style="font-size:18px;font-weight:bold;">📅 新しい予約申請が届きました</p>
@@ -141,11 +141,11 @@ export const emailTemplates = {
 
   // サロン → 予約確定完了通知
   salonReservationConfirmed: (userEmail: string, menuName: string, date: string) => ({
-    subject: `【Salon de Beauty】予約を承認しました`,
+    subject: `【Salon de beauty】予約を承認しました`,
     html: `
       <div style="font-family:sans-serif;max-width:500px;margin:0 auto;">
         <div style="background:linear-gradient(45deg,#F77737,#E1306C,#833AB4,#5851DB);padding:20px;text-align:center;">
-          <h1 style="color:white;margin:0;font-size:20px;">Salon de Beauty</h1>
+          <h1 style="color:white;margin:0;font-size:20px;">Salon de beauty</h1>
         </div>
         <div style="padding:24px;">
           <p style="font-size:18px;font-weight:bold;color:#2E7D32;">✅ 予約を承認しました</p>
@@ -162,11 +162,11 @@ export const emailTemplates = {
 
   // サロン → キャンセル通知
   salonReservationCancelled: (userEmail: string, menuName: string, date: string, reason: 'salon' | 'user') => ({
-    subject: `【Salon de Beauty】予約がキャンセルされました`,
+    subject: `【Salon de beauty】予約がキャンセルされました`,
     html: `
       <div style="font-family:sans-serif;max-width:500px;margin:0 auto;">
         <div style="background:linear-gradient(45deg,#F77737,#E1306C,#833AB4,#5851DB);padding:20px;text-align:center;">
-          <h1 style="color:white;margin:0;font-size:20px;">Salon de Beauty</h1>
+          <h1 style="color:white;margin:0;font-size:20px;">Salon de beauty</h1>
         </div>
         <div style="padding:24px;">
           <p style="font-size:18px;font-weight:bold;color:#6b7280;">❌ 予約がキャンセルされました</p>

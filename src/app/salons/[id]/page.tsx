@@ -355,7 +355,7 @@ export default function SalonDetailPage() {
     <div style={{ minHeight: '100vh', background: '#FAFAFA', fontFamily: "'Noto Sans JP', sans-serif" }}>
 
       <header className="sp-header" style={{ background: 'white', borderBottom: '1px solid #DBDBDB', padding: '0 24px', height: 52, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Link href="/" style={{ fontSize: 18, fontWeight: 700, textDecoration: 'none', ...gradText }}>Salon de Beauty</Link>
+        <Link href="/" style={{ fontSize: 18, fontWeight: 700, textDecoration: 'none', ...gradText }}>Salon de beauty</Link>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           {user ? (
             <>

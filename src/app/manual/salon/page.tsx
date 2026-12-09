@@ -18,10 +18,10 @@ export default function SalonManualPage() {
   return (
     <div style={{ minHeight: '100vh', background: '#FAFAFA' }}>
       <div style={{ background: '#333', color: '#ccc', fontSize: 11, textAlign: 'center', padding: '5px 0' }}>
-        美容サロンの検索・予約サイト｜Salon de Beauty
+        美容サロンの検索・予約サイト｜Salon de beauty
       </div>
       <header className="sp-header" style={{ background: 'white', borderBottom: '1px solid #DBDBDB', padding: '0 32px', height: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Link href="/" style={{ fontSize: 20, fontWeight: 700, textDecoration: 'none', ...gradText }}>Salon de Beauty</Link>
+        <Link href="/" style={{ fontSize: 20, fontWeight: 700, textDecoration: 'none', ...gradText }}>Salon de beauty</Link>
         <Link href="/guide" style={{ fontSize: 12, color: '#737373', textDecoration: 'none' }}>ご利用ガイドへ</Link>
       </header>
 
@@ -344,7 +344,7 @@ export default function SalonManualPage() {
           { q: '退会・掲載取り下げをしたい', a: 'ダッシュボード下部の「退会する」から手続きができます。または運営までメールにてご連絡ください。' },
           { q: '予約のリマインドは自動で送られますか？', a: '現在、自動リマインド機能は提供していません。ユーザーへの個別メールはユーザー管理タブからご利用ください。' },
           { q: 'メニュー価格を税込みで表示したい', a: 'メニュー価格は入力した金額がそのまま表示されます。税込み表記をご希望の場合は税込み金額を入力してください。' },
-          { q: 'Googleカレンダーとの連携を解除したい', a: 'Googleアカウントの「セキュリティ」→「サードパーティアプリ」からSalon de Beautyのアクセスを削除してください。' },
+          { q: 'Googleカレンダーとの連携を解除したい', a: 'Googleアカウントの「セキュリティ」→「サードパーティアプリ」からSalon de beautyのアクセスを削除してください。' },
           { q: '操作方法がわからない・バグを発見した', a: 'お問い合わせメールにてご連絡ください。スクリーンショットなどの情報をお送りいただくとスムーズです。' },
         ].map(item => (
           <div key={item.q} style={{ marginBottom: 12, background: 'white', borderRadius: 12, border: '1px solid #DBDBDB', padding: '16px 20px' }}>
@@ -371,7 +371,7 @@ export default function SalonManualPage() {
           <Link href="/manual/user" style={{ color: '#777', textDecoration: 'none', margin: '0 12px' }}>ユーザーマニュアル</Link>
           <Link href="/manual/salon" style={{ color: '#777', textDecoration: 'none', margin: '0 12px' }}>サロンマニュアル</Link>
         </div>
-        <div style={{ fontSize: 11, color: '#555' }}>© 2026 Salon de Beauty. All rights reserved.</div>
+        <div style={{ fontSize: 11, color: '#555' }}>© 2026 Salon de beauty. All rights reserved.</div>
       </footer>
     </div>
   )
