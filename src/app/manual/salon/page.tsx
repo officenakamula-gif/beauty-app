@@ -80,7 +80,7 @@ export default function SalonManualPage() {
             </div>
           </div>
         ))}
-        <div style={tip}>💡 ベータ期間中は掲載・利用が完全無料です。有料プランの開始時は事前にメールでご案内します。</div>
+        <div style={tip}>💡 サロンの掲載は、ずっと無料です。今後、有料のサービスを実施する予定です。実施する場合は、事前にメールでご案内します。</div>
 
         {/* 2. サロン基本情報 */}
         <div id="salon-info" style={sectionTitle}>
@@ -287,7 +287,7 @@ export default function SalonManualPage() {
             </div>
           </div>
         ))}
-        <div style={tip}>💡 事前決済を利用すると、無断キャンセルのリスクを低減できます。ベータ期間中もStripe経由での決済が可能です。</div>
+        <div style={tip}>💡 事前決済を利用すると、無断キャンセルのリスクを低減できます。オンライン決済（事前決済）の提供を開始する際は、事前にご案内します。</div>
 
         {/* 10. Googleカレンダー */}
         <div id="calendar" style={sectionTitle}>
