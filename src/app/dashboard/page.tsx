@@ -79,6 +79,7 @@ function DashboardContent() {
         business_hours_end: '20:00',
         booking_deadline_hours: 24,
         use_prepayment: false,
+        accepting_bookings: true,
     })
     const [menuForm, setMenuForm] = useState({ name: '', price: '', duration: '', description: '', is_first_visit: false })
     const [editingMenuId, setEditingMenuId] = useState<string | null>(null)
@@ -115,6 +116,10 @@ function DashboardContent() {
         if (prof?.is_deleted) { await supabase.auth.signOut(); notify(DELETED_MESSAGE, 'error'); router.push('/'); return }
         if (prof?.role !== 'salon') { router.push('/'); return }
         const { data: salonData } = await supabase.from('salons').select('*').eq('owner_id', user.id).maybeSingle()
+        if (!salonData) {
+            // まだサロン情報を登録していない場合は、新規登録のときに選んだ「ネット予約の受付」を、初期値にする
+            setSalonForm(f => ({ ...f, accepting_bookings: user.user_metadata?.accepting_bookings !== false }))
+        }
         if (salonData) {
             setSalon(salonData)
             const { data: bank } = await supabase.from('salon_bank_accounts').select('*').eq('salon_id', salonData.id).maybeSingle()
@@ -135,6 +140,7 @@ function DashboardContent() {
                 business_hours_end: salonData.business_hours_end || '20:00',
                 booking_deadline_hours: salonData.booking_deadline_hours ?? 24,
                 use_prepayment: salonData.use_prepayment ?? false,
+                accepting_bookings: salonData.accepting_bookings !== false,
             })
             const { data: menuData } = await supabase.from('menus').select('*').eq('salon_id', salonData.id)
             setMenus(menuData || [])
@@ -269,7 +275,7 @@ function DashboardContent() {
             if (bankError) { notify('口座情報の保存に失敗しました: ' + bankError.message); setSaving(false); return }
             notify('更新しました')
         } else {
-            const { data, error } = await supabase.from('salons').insert({ ...payload, owner_id: user.id, is_active: false, status: 'pending' }).select().single()
+            const { data, error } = await supabase.from('salons').insert({ ...payload, accepting_bookings: salonForm.accepting_bookings, owner_id: user.id, is_active: false, status: 'pending' }).select().single()
             if (error) { notify('エラー: ' + error.message); setSaving(false); return }
             setSalon(data)
             const bankError = await saveBank(data.id)
@@ -512,6 +518,25 @@ function DashboardContent() {
         })
     }
 
+    // ネット予約の受付の、ON/OFF（すでに入っている予約は、キャンセルされず、そのまま有効）
+    const [acceptingSaving, setAcceptingSaving] = useState(false)
+    const setAccepting = async (accepting: boolean) => {
+        if (!salon) return
+        if (!accepting) {
+            const ok = await confirmDialog(
+                'ネット予約の受付を停止しますか？\n\n・お客様は、新しい予約を入れられなくなります\n・受付を停止しても、すでに入っている予約はキャンセルされません。予約はそのまま有効で、承認・キャンセルなどの操作も、通常どおり行えます\n・サロンの掲載は残り、サロンのページには「現在ネット予約は受け付けていません」と表示されます',
+                { confirmLabel: '受付を停止する', danger: true }
+            )
+            if (!ok) return
+        }
+        setAcceptingSaving(true)
+        const { error } = await supabase.from('salons').update({ accepting_bookings: accepting }).eq('id', salon.id)
+        setAcceptingSaving(false)
+        if (error) { notify('切り替えに失敗しました: ' + error.message, 'error'); return }
+        setSalon({ ...salon, accepting_bookings: accepting })
+        notify(accepting ? 'ネット予約の受付を再開しました' : 'ネット予約の受付を停止しました。すでに入っている予約は、そのまま有効です。', 'success')
+    }
+
     const updateReservationStatus = async (id: string, status: string) => {
         const updates: any = { status }
         if (status === 'cancelled') updates.cancelled_by = 'salon'
@@ -738,6 +763,7 @@ function DashboardContent() {
     ]
 
     const card: any = { background: 'white', borderRadius: 16, border: '1px solid #DBDBDB', padding: 24, marginBottom: 16 }
+    const acceptingBookings = salon ? salon.accepting_bookings !== false : true
 
     return (
         <div style={{ minHeight: '100vh', background: '#FAFAFA' }}>
@@ -760,6 +786,27 @@ function DashboardContent() {
             </div>
 
             <div className="sp-dashboard-main" style={{ maxWidth: 720, margin: '0 auto', padding: '24px 32px' }}>
+
+                {tab === 'salon' && salon && (
+                    <div style={{ ...card, border: acceptingBookings ? '1px solid #DBDBDB' : '1.5px solid #FFCDD2', background: acceptingBookings ? 'white' : '#FFF8F8' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+                            <div>
+                                <div style={{ fontSize: 14, fontWeight: 700, color: '#111' }}>ネット予約の受付</div>
+                                <div style={{ fontSize: 12, fontWeight: 700, marginTop: 2, color: acceptingBookings ? '#2E7D32' : '#C62828' }}>
+                                    {acceptingBookings ? '● 受付中' : '● 受付停止中'}
+                                </div>
+                            </div>
+                            <button onClick={() => setAccepting(!acceptingBookings)} disabled={acceptingSaving}
+                                style={{ fontSize: 12, fontWeight: 700, padding: '9px 18px', borderRadius: 10, cursor: acceptingSaving ? 'not-allowed' : 'pointer', fontFamily: 'inherit', opacity: acceptingSaving ? 0.6 : 1, border: acceptingBookings ? '1.5px solid #FFCDD2' : 'none', background: acceptingBookings ? '#FFEBEE' : 'linear-gradient(45deg,#F77737,#E1306C,#833AB4,#5851DB)', color: acceptingBookings ? '#C62828' : 'white' }}>
+                                {acceptingSaving ? '処理中...' : acceptingBookings ? '受付を停止する' : '受付を再開する'}
+                            </button>
+                        </div>
+                        <div style={{ fontSize: 11, color: '#737373', lineHeight: 1.9, marginTop: 12 }}>
+                            受付を停止すると、お客様は、新しい予約を入れられなくなります。サロンの掲載は残り、サロンのページには「現在ネット予約は受け付けていません」と表示されます。<br />
+                            <span style={{ color: '#C62828', fontWeight: 700 }}>受付を停止しても、すでに入っている予約はキャンセルされず、そのまま有効です。承認・キャンセルなどの操作も、通常どおり行えます。</span>
+                        </div>
+                    </div>
+                )}
 
                 {tab === 'salon' && (
                     <div>
@@ -868,6 +915,24 @@ function DashboardContent() {
                                 </select>
                                 <div style={{ fontSize: 11, color: '#737373', marginTop: 4 }}>予約可能な締切時間を設定します。この時間以降のスロットはグレーアウトされ予約不可になります。</div>
                             </div>
+                            {/* ネット予約の受付（新規登録時のみ。登録後は、ページ上部のカードで、すぐに切り替えられる） */}
+                            {!salon && (
+                                <div style={{ marginBottom: 20 }}>
+                                    <label style={labelStyle}>ネット予約の受付</label>
+                                    <div onClick={() => setSalonForm({ ...salonForm, accepting_bookings: !salonForm.accepting_bookings })}
+                                        style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 10, border: salonForm.accepting_bookings ? '1.5px solid #E1306C' : '1.5px solid #DBDBDB', background: salonForm.accepting_bookings ? '#FFF0F5' : '#FAFAFA', cursor: 'pointer', userSelect: 'none' as any }}>
+                                        <div style={{ width: 40, height: 22, borderRadius: 100, background: salonForm.accepting_bookings ? 'linear-gradient(45deg,#F77737,#E1306C)' : '#DBDBDB', position: 'relative', flexShrink: 0 }}>
+                                            <div style={{ position: 'absolute', top: 3, left: salonForm.accepting_bookings ? 20 : 3, width: 16, height: 16, borderRadius: '50%', background: 'white', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
+                                        </div>
+                                        <div style={{ fontSize: 13, fontWeight: 700, color: salonForm.accepting_bookings ? '#E1306C' : '#737373' }}>
+                                            {salonForm.accepting_bookings ? 'ネット予約を受け付ける' : 'ネット予約は受け付けない（掲載のみ）'}
+                                        </div>
+                                    </div>
+                                    <div style={{ fontSize: 11, color: '#737373', marginTop: 6, lineHeight: 1.8 }}>
+                                        OFFでも、サロンの掲載はできます（新規の予約だけ、受け付けません）。あとから、ダッシュボードの「サロン情報」タブで、いつでも切り替えられます。切り替えても、すでに入っている予約は、キャンセルされません。
+                                    </div>
+                                </div>
+                            )}
                             {/* 事前決済トグル */}
                             <div style={{ marginBottom: 20 }}>
                                 <label style={labelStyle}>事前決済（オンライン決済）</label>

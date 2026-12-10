@@ -368,7 +368,9 @@ export default function HomePage() {
                     <div style={{ fontSize: 12, color: '#888', lineHeight: 1.6, flex: 1, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' as any }}>{salon.description}</div>
                   )}
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 10, paddingTop: 10, borderTop: '1px solid #DBDBDB' }}>
-                    <span style={{ fontSize: 10, fontWeight: 700, padding: '3px 10px', background: '#E8F5E9', color: '#388E3C', borderRadius: 100 }}>ネット予約可</span>
+                    {salon.accepting_bookings === false
+                      ? <span style={{ fontSize: 10, fontWeight: 700, padding: '3px 10px', background: '#F5F5F5', color: '#737373', borderRadius: 100 }}>ネット予約停止中</span>
+                      : <span style={{ fontSize: 10, fontWeight: 700, padding: '3px 10px', background: '#E8F5E9', color: '#388E3C', borderRadius: 100 }}>ネット予約可</span>}
                     <span style={{ fontSize: 12, fontWeight: 700, background: 'linear-gradient(45deg,#F77737,#E1306C,#833AB4)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>予約する →</span>
                   </div>
                 </div>

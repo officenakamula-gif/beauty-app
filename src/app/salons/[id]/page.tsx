@@ -168,6 +168,9 @@ export default function SalonDetailPage() {
     return schedules.find(s => s.stylist_id === stylistId && s.day_of_week === dow) || null
   }
 
+  // ネット予約の受付を停止しているサロン（新規の予約はできない。すでに入っている予約は、そのまま有効）
+  const bookingClosed = salon?.accepting_bookings === false
+
   const salonBusinessHours = salon?.business_hours_start && salon?.business_hours_end
     ? { start: salon.business_hours_start, end: salon.business_hours_end } : null
   const regularHolidays: string[] = salon?.regular_holiday || []
@@ -252,6 +255,7 @@ export default function SalonDetailPage() {
   // ─── 予約申請（事前決済対応版）───────────────────────────────────────
   const makeReservation = async () => {
     if (isBlocked) { notify('このサロンへの予約はできません。'); return }
+    if (salon?.accepting_bookings === false) { notify('現在ネット予約は受け付けていません。', 'error'); return }
     if (!user) { router.push(`/auth?redirect=/salons/${id}`); return }
 
     if (selectedMenu?.is_first_visit) {
@@ -570,6 +574,17 @@ export default function SalonDetailPage() {
                 {isBlocked && (
                   <div style={{ background: '#FFEBEE', border: '1.5px solid #FFCDD2', borderRadius: 10, padding: '12px 16px', marginBottom: 16, fontSize: 13, color: '#C62828', fontWeight: 700 }}>このサロンへの予約はご利用いただけません。</div>
                 )}
+                {bookingClosed && (
+                  <div style={{ background: '#FFF8F8', border: '1.5px solid #FFCDD2', borderRadius: 12, padding: '20px 18px', marginBottom: 16, textAlign: 'center' }}>
+                    <div style={{ fontSize: 15, fontWeight: 700, color: '#C62828', marginBottom: 8 }}>現在ネット予約は受け付けていません</div>
+                    <div style={{ fontSize: 12, color: '#737373', lineHeight: 1.9 }}>
+                      このサロンは、ネット予約の受付を停止しています。サロンの情報やメニューは、ご覧いただけます。<br />
+                      ご予約をご希望の場合は、サロンへ直接お問い合わせください。{salon.phone && <><br />電話：{salon.phone}</>}<br />
+                      すでにご予約済みの方の予約は、そのまま有効です。
+                    </div>
+                  </div>
+                )}
+                <div style={bookingClosed ? { display: 'none' } : undefined}>
                 {!user && (
                   <div style={{ background: 'linear-gradient(135deg,#FFF0F5,#F5F0FF)', border: '1.5px solid #E1D5F5', borderRadius: 12, padding: '16px', marginBottom: 16 }}>
                     <div style={{ fontSize: 14, fontWeight: 700, color: '#111', marginBottom: 6 }}>無料会員登録で予約できます</div>
@@ -806,6 +821,7 @@ export default function SalonDetailPage() {
                   </div>
                 )}
 
+                </div>
               </div>
             )}
           </div>
@@ -825,6 +841,7 @@ export default function SalonDetailPage() {
             ) : (
               <div style={{ fontSize: 12, color: '#737373', marginBottom: 12, textAlign: 'center' }}>ログインしていません</div>
             )}
+            {bookingClosed && <div style={{ fontSize: 11, color: '#C62828', fontWeight: 700, textAlign: 'center', marginBottom: 8 }}>現在ネット予約は受け付けていません</div>}
             <button onClick={() => { setInfoTab('booking'); setStep(1) }} style={{ width: '100%', background: grad, color: 'white', border: 'none', padding: '10px 0', borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit', marginBottom: 8 }}>空席確認・予約する</button>
             {!user && <button onClick={() => router.push(`/auth?redirect=/salons/${id}`)} style={{ width: '100%', background: 'none', border: '1px solid #DBDBDB', padding: '8px 0', borderRadius: 8, fontSize: 12, cursor: 'pointer', fontFamily: 'inherit', color: '#737373' }}>ログイン / 新規登録</button>}
           </div>

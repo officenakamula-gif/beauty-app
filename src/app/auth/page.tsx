@@ -32,6 +32,7 @@ function AuthContent() {
   const [salonPhone, setSalonPhone] = useState('')
   const [representativeName, setRepresentativeName] = useState('')
   const [businessType, setBusinessType] = useState<'individual' | 'corporate'>('individual')
+  const [acceptingBookings, setAcceptingBookings] = useState(true)
   const [agreed, setAgreed] = useState(false)
 
   // Googleログイン等に失敗してこの画面に戻ってきたとき（退会済みアカウントなど）
@@ -99,6 +100,7 @@ function AuthContent() {
               representative_name: role === 'salon' ? representativeName : null,
               business_type: role === 'salon' ? businessType : null,
               salon_phone: role === 'salon' ? salonPhone : null,
+              accepting_bookings: role === 'salon' ? acceptingBookings : null,
             }
           }
         })
@@ -148,6 +150,7 @@ function AuthContent() {
                 address: '',
                 is_active: false,
                 status: 'pending',
+                accepting_bookings: acceptingBookings,
               })
             }
             notify('確認メールを送信しました。\nメール内のリンクをクリックして登録を完了してください。\n\n※認証後はダッシュボードからサロン情報を入力しておいてください。\n管理者審査後に掲載が開始されます。')
@@ -304,6 +307,22 @@ function AuthContent() {
                 </div>
                 <div style={{ marginBottom: 16 }}>
                   <input type="tel" placeholder="サロンの電話番号（必須）" value={salonPhone} onChange={e => setSalonPhone(e.target.value)} style={inputStyle} />
+                </div>
+
+                <div style={{ fontSize: 11, fontWeight: 700, color: '#737373', letterSpacing: '0.08em', marginBottom: 8 }}>ネット予約の受付</div>
+                <div style={{ marginBottom: 16 }}>
+                  <div onClick={() => setAcceptingBookings(!acceptingBookings)}
+                    style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 10, border: acceptingBookings ? '1.5px solid #E1306C' : '1.5px solid #DBDBDB', background: acceptingBookings ? '#FFF0F5' : '#FAFAFA', cursor: 'pointer', userSelect: 'none' }}>
+                    <div style={{ width: 40, height: 22, borderRadius: 100, background: acceptingBookings ? 'linear-gradient(45deg,#F77737,#E1306C)' : '#DBDBDB', position: 'relative', flexShrink: 0 }}>
+                      <div style={{ position: 'absolute', top: 3, left: acceptingBookings ? 20 : 3, width: 16, height: 16, borderRadius: '50%', background: 'white', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
+                    </div>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: acceptingBookings ? '#E1306C' : '#737373' }}>
+                      {acceptingBookings ? 'ネット予約を受け付ける' : 'ネット予約は受け付けない（掲載のみ）'}
+                    </div>
+                  </div>
+                  <div style={{ fontSize: 11, color: '#737373', marginTop: 6, lineHeight: 1.8 }}>
+                    OFFでも、サロンの掲載はできます（新規の予約だけ、受け付けません）。あとから、ダッシュボードの「サロン情報」タブで、いつでも切り替えられます。切り替えても、すでに入っている予約は、キャンセルされません。
+                  </div>
                 </div>
 
                 <div style={{ fontSize: 11, fontWeight: 700, color: '#737373', letterSpacing: '0.08em', marginBottom: 8 }}>担当者情報</div>
