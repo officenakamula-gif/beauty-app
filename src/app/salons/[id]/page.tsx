@@ -8,6 +8,7 @@ import BlockButton from '@/components/BlockButton'
 import { sendEmail, sendEmailToSalonOwner, emailTemplates } from '@/lib/email'
 import { DAY_NAMES, getAvailableSlotsV2, getAllSlotsV2, SalonException, StylistBlock } from '@/lib/availability'
 import Link from 'next/link'
+import { PREPAYMENT_ENABLED } from '@/lib/features'
 
 
 const RECENT_KEY = 'recentSalons'
@@ -168,6 +169,9 @@ export default function SalonDetailPage() {
     return schedules.find(s => s.stylist_id === stylistId && s.day_of_week === dow) || null
   }
 
+  // 事前決済（カード決済）の導線を出すか。提供前（PREPAYMENT_ENABLED = false）は、DBの値に関係なく、出さない
+  const prepaymentActive = PREPAYMENT_ENABLED && !!salon?.use_prepayment
+
   // ネット予約の受付を停止しているサロン（新規の予約はできない。すでに入っている予約は、そのまま有効）
   const bookingClosed = salon?.accepting_bookings === false
 
@@ -305,7 +309,7 @@ export default function SalonDetailPage() {
 
     // 事前決済：PaymentIntent作成（オーソリ仮押さえ）
     // Stripe Elementsは別途実装予定のため、今はIntentの作成のみ
-    if (salon.use_prepayment) {
+    if (prepaymentActive) {
       try {
         await fetch('/api/stripe/create-payment-intent', {
           method: 'POST',
@@ -787,7 +791,7 @@ export default function SalonDetailPage() {
                     </div>
 
                     {/* 事前決済案内（サロンがuse_prepayment=trueの場合） */}
-                    {salon.use_prepayment && (
+                    {prepaymentActive && (
                       <div style={{ background: 'linear-gradient(135deg,#F0F4FF,#F5F0FF)', border: '1.5px solid #C5CAE9', borderRadius: 10, padding: '12px 14px', marginBottom: 14 }}>
                         <div style={{ fontSize: 12, fontWeight: 700, color: '#3949AB', marginBottom: 6 }}>💳 事前カード決済について</div>
                         <div style={{ fontSize: 11, color: '#444', lineHeight: 1.9 }}>
@@ -816,7 +820,7 @@ export default function SalonDetailPage() {
                     </div>
                     <button onClick={makeReservation} disabled={bookingLoading || !user}
                       style={{ width: '100%', background: grad, color: 'white', border: 'none', padding: 15, borderRadius: 10, fontSize: 15, fontWeight: 700, cursor: bookingLoading || !user ? 'not-allowed' : 'pointer', fontFamily: 'inherit', opacity: bookingLoading || !user ? 0.5 : 1 }}>
-                      {bookingLoading ? '処理中...' : user ? (salon.use_prepayment ? '💳 カード決済して予約申請する' : '予約を申請する') : 'ログインが必要です'}
+                      {bookingLoading ? '処理中...' : user ? (prepaymentActive ? '💳 カード決済して予約申請する' : '予約を申請する') : 'ログインが必要です'}
                     </button>
                   </div>
                 )}
