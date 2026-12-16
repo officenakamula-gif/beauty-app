@@ -5,6 +5,7 @@ import { notify } from '@/lib/notify'
 import { withdrawAccount } from '@/lib/account'
 import { DELETED_MESSAGE } from '@/lib/auth-errors'
 import { calcPayout } from '@/lib/payout'
+import { PREPAYMENT_ENABLED } from '@/lib/features'
 import { notifyReservationEvent } from '@/lib/email'
 import { SERVICE_NAME, CONTACT_EMAIL } from '@/lib/legal'
 import { useEffect, useState, useRef } from 'react'
@@ -253,7 +254,7 @@ function DashboardContent() {
             business_hours_start: salonForm.business_hours_start || null,
             business_hours_end: salonForm.business_hours_end || null,
             booking_deadline_hours: salonForm.booking_deadline_hours,
-            use_prepayment: salonForm.use_prepayment,
+            use_prepayment: PREPAYMENT_ENABLED ? salonForm.use_prepayment : false,
         }
         // 振込先口座は別テーブル（オーナー本人と管理者のみ閲覧可）に保存する
         const saveBank = async (salonId: string) => {
@@ -764,6 +765,8 @@ function DashboardContent() {
 
     const card: any = { background: 'white', borderRadius: 16, border: '1px solid #DBDBDB', padding: 24, marginBottom: 16 }
     const acceptingBookings = salon ? salon.accepting_bookings !== false : true
+    // 事前決済は、提供前（PREPAYMENT_ENABLED = false）は、常にOFF扱い
+    const prepaymentOn = PREPAYMENT_ENABLED && salonForm.use_prepayment
 
     return (
         <div style={{ minHeight: '100vh', background: '#FAFAFA' }}>
@@ -936,24 +939,25 @@ function DashboardContent() {
                             {/* 事前決済トグル */}
                             <div style={{ marginBottom: 20 }}>
                                 <label style={labelStyle}>事前決済（オンライン決済）</label>
-                                <div onClick={() => setSalonForm({ ...salonForm, use_prepayment: !salonForm.use_prepayment })}
-                                    style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 10, border: salonForm.use_prepayment ? '1.5px solid #E1306C' : '1.5px solid #DBDBDB', background: salonForm.use_prepayment ? '#FFF0F5' : '#FAFAFA', cursor: 'pointer', userSelect: 'none' as any }}>
-                                    <div style={{ width: 40, height: 22, borderRadius: 100, background: salonForm.use_prepayment ? 'linear-gradient(45deg,#F77737,#E1306C)' : '#DBDBDB', position: 'relative', transition: 'all 0.2s', flexShrink: 0 }}>
-                                        <div style={{ position: 'absolute', top: 3, left: salonForm.use_prepayment ? 20 : 3, width: 16, height: 16, borderRadius: '50%', background: 'white', transition: 'all 0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
+                                <div onClick={PREPAYMENT_ENABLED ? () => setSalonForm({ ...salonForm, use_prepayment: !salonForm.use_prepayment }) : undefined}
+                                    aria-disabled={!PREPAYMENT_ENABLED}
+                                    style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: 10, border: prepaymentOn ? '1.5px solid #E1306C' : '1.5px solid #DBDBDB', background: prepaymentOn ? '#FFF0F5' : '#FAFAFA', cursor: PREPAYMENT_ENABLED ? 'pointer' : 'not-allowed', opacity: PREPAYMENT_ENABLED ? 1 : 0.75, userSelect: 'none' as any }}>
+                                    <div style={{ width: 40, height: 22, borderRadius: 100, background: prepaymentOn ? 'linear-gradient(45deg,#F77737,#E1306C)' : '#DBDBDB', position: 'relative', transition: 'all 0.2s', flexShrink: 0 }}>
+                                        <div style={{ position: 'absolute', top: 3, left: prepaymentOn ? 20 : 3, width: 16, height: 16, borderRadius: '50%', background: 'white', transition: 'all 0.2s', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
                                     </div>
                                     <div>
-                                        <div style={{ fontSize: 13, fontWeight: 700, color: salonForm.use_prepayment ? '#E1306C' : '#737373' }}>
-                                            {salonForm.use_prepayment ? '事前決済を利用する' : '事前決済を利用しない（現地払いのみ）'}
+                                        <div style={{ fontSize: 13, fontWeight: 700, color: prepaymentOn ? '#E1306C' : '#737373' }}>
+                                            {!PREPAYMENT_ENABLED ? '事前決済は、現在は未実施です（現地払いのみ）' : prepaymentOn ? '事前決済を利用する' : '事前決済を利用しない（現地払いのみ）'}
                                         </div>
                                         <div style={{ fontSize: 11, color: '#737373', marginTop: 2 }}>
-                                            ONにするとユーザーが予約申請時にクレジットカードで仮払いし、承認時に決済確定されます
+                                            {PREPAYMENT_ENABLED ? 'ONにするとユーザーが予約申請時にクレジットカードで仮払いし、承認時に決済確定されます' : '現在は、ONにすることはできません'}
                                         </div>
                                     </div>
                                 </div>
                                 <div style={{ fontSize: 11, color: '#737373', marginTop: 6, lineHeight: 1.8 }}>
                                     事前決済は、現在は未実施です。任意でご利用いただく機能で、利用する場合のみ、決済手数料などが決済額から差し引かれます。開始する際は、条件を事前にご案内します。
                                 </div>
-                                {salonForm.use_prepayment && (
+                                {prepaymentOn && (
                                     <div style={{ marginTop: 8, background: '#FFF8E1', border: '1px solid #FFE082', borderRadius: 8, padding: '10px 12px', fontSize: 11, color: '#7A5800', lineHeight: 1.9 }}>
                                         ⚠️ <span style={{ fontWeight: 700 }}>承認リクエストが届いたら3日以内に必ず承認または拒否してください。</span><br />
                                         3日を過ぎると自動キャンセルになり、お客様に迷惑がかかります。

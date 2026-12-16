@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
+import { PREPAYMENT_ENABLED } from '@/lib/features'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2026-01-28.clover' })
 
@@ -10,6 +11,10 @@ const supabase = createClient(
 )
 
 export async function POST(request: Request) {
+  // 事前決済は、提供前は、決済の作成を行わない（画面を通さずに呼ばれても、何もしない）
+  if (!PREPAYMENT_ENABLED) {
+    return NextResponse.json({ skipped: true, reason: '事前決済は、現在は未実施です' })
+  }
   try {
     const { reservationId, amount, salonName, menuName } = await request.json()
 
