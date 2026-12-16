@@ -482,7 +482,7 @@ export default function HomePage() {
               あなたのサロンを<br />Salon de beautyに掲載しませんか
             </div>
             <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.8)', lineHeight: 1.9, marginBottom: 28 }}>
-              月額数万円の予約サービスと同じ機能を、無料で。<br />
+              月額数万円の予約サービスと同じ機能を、ベータ期間中は無料で。<br />
               ネット予約・写真掲載・スタッフ管理まですべて揃っています。
             </div>
             <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' as const }}>
@@ -510,14 +510,14 @@ export default function HomePage() {
           <div style={{ background: 'white', borderLeft: '3px solid #E1306C', borderRadius: '0 12px 12px 0', padding: '18px 22px', marginBottom: 32 }}>
             <div style={{ fontSize: 13, color: '#555', lineHeight: 2.2 }}>
               大手予約サービスの月額は<span style={{ fontWeight: 700, color: '#111' }}>数万円〜10万円以上</span>が一般的です。<br />
-              Salon de beautyなら同等の機能を<span style={{ fontWeight: 700, color: '#E1306C' }}>ずっと無料</span>で利用できます。<br />
-              サロンの掲載は、<span style={{ fontWeight: 700, color: '#111' }}>これからも無料</span>です。今後、有料のサービスを実施する予定です。<br />
-              <span style={{ fontSize: 11, color: '#BDBDBD' }}>※有料サービスの内容は未定です。実施する場合は、事前にメールでお知らせします。</span>
+              Salon de beautyなら、サロンの<span style={{ fontWeight: 700, color: '#E1306C' }}>掲載料はずっと無料</span>。ベータ期間中は、<span style={{ fontWeight: 700, color: '#E1306C' }}>現在のすべての機能が無料</span>です。<br />
+              今後、有料サービスを開始する際は、予約受付などの機能が、有料プランの対象になる予定です。その場合も、<span style={{ fontWeight: 700, color: '#111' }}>掲載自体は無料で続けられ</span>、有料プランへの加入は任意です。有料サービスを開始する前には、事前にご案内します。<br />
+              <span style={{ fontSize: 11, color: '#BDBDBD' }}>※事前決済（オンライン決済）は、現在は実施していません。任意でご利用いただく機能で、利用する場合のみ、決済手数料などが決済額から差し引かれます。開始する際は、条件を事前にご案内します。</span>
             </div>
           </div>
 
           {/* 機能一覧 */}
-          <div style={{ fontSize: 16, fontWeight: 700, color: '#111', textAlign: 'center', marginBottom: 20 }}>無料でできること</div>
+          <div style={{ fontSize: 16, fontWeight: 700, color: '#111', textAlign: 'center', marginBottom: 20 }}>ベータ期間中に、無料でできること</div>
           <div className="sp-2col" style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 10, marginBottom: 32 }}>
             {[
               { title: 'サロン情報・写真掲載', desc: 'メニュー・スタイリスト・施術写真を自由に登録' },
@@ -560,7 +560,7 @@ export default function HomePage() {
             {[
               { title: 'いつでも退会', desc: '契約期間の縛りなし。気軽に始められます' },
               { title: '個人も歓迎', desc: '個人サロン・自宅サロン・開業したてのサロンも大歓迎' },
-              { title: '小規模でもOK', desc: 'スタッフ1名のサロンでもすべての機能が使えます' },
+              { title: '小規模でもOK', desc: 'スタッフ1名のサロンでも、ご利用いただけます' },
             ].map(s => (
               <div key={s.title} style={{ background: 'white', borderRadius: 12, border: '1px solid #DBDBDB', padding: '18px 16px', textAlign: 'center' }}>
                 <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 8, background: 'linear-gradient(45deg,#F77737,#E1306C,#833AB4,#5851DB)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>{s.title}</div>

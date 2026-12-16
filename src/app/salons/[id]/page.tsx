@@ -811,7 +811,7 @@ export default function SalonDetailPage() {
                       <div style={{ fontSize: 11, color: '#C62828', lineHeight: 1.9 }}>
                         ・<span style={{ fontWeight: 700 }}>承認待ちの間</span>はマイページからキャンセルできます。<br />
                         ・<span style={{ fontWeight: 700 }}>予約確定後のキャンセルはサロンへ直接ご連絡ください。</span><br />
-                        ・サロン都合によるキャンセルの場合、決済済みの場合は返金対応いたします。
+                        ・事前決済を利用した予約で、サロン都合によりキャンセルとなった場合は、返金対応いたします（事前決済は、現在は未実施です）。
                       </div>
                     </div>
                     <button onClick={makeReservation} disabled={bookingLoading || !user}

@@ -42,7 +42,7 @@ export default function SalonManualPage() {
               ['6. 営業時間・休業日の設定', '#schedule'],
               ['7. 予約の管理', '#reservations'],
               ['8. ユーザー管理', '#users'],
-              ['9. 事前決済（Stripe）', '#payment'],
+              ['9. 事前決済（現在は未実施）', '#payment'],
               ['10. Googleカレンダー連携', '#calendar'],
               ['11. 売上・統計', '#stats'],
               ['12. よくある質問', '#faq'],
@@ -80,7 +80,7 @@ export default function SalonManualPage() {
             </div>
           </div>
         ))}
-        <div style={tip}>💡 サロンの掲載は、ずっと無料です。今後、有料のサービスを実施する予定です。実施する場合は、事前にメールでご案内します。</div>
+        <div style={tip}>💡 サロンの掲載料は、ずっと無料です。ベータ期間中は、現在のすべての機能を無料でご利用いただけます。今後、有料サービスを開始する際は、予約受付などの機能が有料プランの対象になる予定です。その場合も、掲載自体は無料で続けられ、有料プランへの加入は任意です。開始する前には、事前にメールでご案内します。</div>
 
         {/* 2. サロン基本情報 */}
         <div id="salon-info" style={sectionTitle}>
@@ -98,7 +98,7 @@ export default function SalonManualPage() {
             { label: '予約受付締め切り時間', desc: '例えば「2」と設定すると、施術2時間前以降の時間枠は予約できなくなります。' },
             { label: '設備・支払い方法', desc: 'クレジットカード可否・駐車場・キッズスペースなどの設備情報を設定します。' },
             { label: '営業時間', desc: '曜日ごとの開店・閉店時間を設定します（後述の「営業時間・休業日」セクションも参照）。' },
-            { label: '銀行口座', desc: '売上精算のための口座情報を登録します。運営側からの振込に使用します。' },
+            { label: '銀行口座', desc: '事前決済を利用する場合に、売上の振込に使用する口座情報です。事前決済は現在は未実施のため、現時点では、登録しなくても構いません。' },
           ].map(item => (
             <div key={item.label} style={{ display: 'flex', gap: 12, marginBottom: 10, alignItems: 'flex-start' }}>
               <div style={{ background: '#F3F3F3', border: '1px solid #DBDBDB', color: '#333', fontSize: 11, fontWeight: 700, borderRadius: 6, padding: '2px 10px', flexShrink: 0, marginTop: 1, whiteSpace: 'nowrap' }}>{item.label}</div>
@@ -222,7 +222,7 @@ export default function SalonManualPage() {
           },
           {
             n: 2, title: '予約を承認する',
-            body: '申請中の予約カードの「承認する」ボタンをクリックすると予約が確定します。ユーザーに確定メールが自動送信されます。\n\n事前決済設定のサロンでは、承認時にStripeの決済が確定（キャプチャ）されます。'
+            body: '申請中の予約カードの「承認する」ボタンをクリックすると予約が確定します。ユーザーに確定メールが自動送信されます。\n\n事前決済は、現在は未実施です。開始後は、事前決済を利用する予約で、承認時に決済が確定します。'
           },
           {
             n: 4, title: 'ネット予約の受付を停止・再開する',
@@ -230,7 +230,7 @@ export default function SalonManualPage() {
           },
           {
             n: 3, title: '予約をキャンセルする',
-            body: '確定済みまたは申請中の予約に対して「キャンセル」ボタンでキャンセルできます。ユーザーにキャンセル通知メールが送信されます。\n\n事前決済の場合はStripeの認証が解除（リリース）されます。'
+            body: '確定済みまたは申請中の予約に対して「キャンセル」ボタンでキャンセルできます。ユーザーにキャンセル通知メールが送信されます。\n\n事前決済は、現在は未実施です。開始後は、事前決済を利用する予約で、キャンセル時に決済の認証が解除されます。'
           },
         ].map(s => (
           <div key={s.n} style={{ ...card, display: 'flex', gap: 16, alignItems: 'flex-start' }}>
@@ -266,21 +266,21 @@ export default function SalonManualPage() {
         {/* 9. 事前決済 */}
         <div id="payment" style={sectionTitle}>
           <span style={badge}>9</span>
-          <span>事前決済（Stripe）</span>
+          <span>事前決済（現在は未実施）</span>
         </div>
 
         {[
           {
             n: 1, title: '事前決済を有効にする',
-            body: 'ダッシュボードの「サロン情報」タブにある「事前決済」トグルをオンにすると、予約申請時にユーザーのクレジットカード認証が必要になります。'
+            body: '事前決済は、現在は実施していません。任意でご利用いただく機能で、開始する際は、条件（決済手数料など）を、事前にご案内します。開始後は、ダッシュボードの「サロン情報」タブにある「事前決済」トグルをオンにすると、予約申請時にユーザーのクレジットカード認証が必要になります。利用する場合のみ、決済手数料などが決済額から差し引かれます。'
           },
           {
-            n: 2, title: '決済の流れ',
+            n: 2, title: '決済の流れ（開始後の予定）',
             body: '① ユーザーが予約申請 → カード情報を入力（認証のみ、引き落とし未確定）\n② サロンが予約を承認 → Stripeで決済確定（引き落とし実行）\n③ サロンがキャンセル or 期限切れ → 認証解除（引き落としなし）'
           },
           {
             n: 3, title: '売上の精算',
-            body: '月次の売上は管理者が集計し、サービス手数料（5%）と振込手数料（330円）を差し引いた金額を登録の銀行口座に振り込みます。'
+            body: '事前決済を利用した予約の売上は、決済手数料などを決済額から差し引いた金額を、登録の銀行口座へ振り込む予定です。手数料などの条件や、振込の時期は、事前決済の開始時に、事前にご案内します。'
           },
         ].map(s => (
           <div key={s.n} style={{ ...card, display: 'flex', gap: 16, alignItems: 'flex-start' }}>
@@ -291,7 +291,7 @@ export default function SalonManualPage() {
             </div>
           </div>
         ))}
-        <div style={tip}>💡 事前決済を利用すると、無断キャンセルのリスクを低減できます。オンライン決済（事前決済）の提供を開始する際は、事前にご案内します。</div>
+        <div style={tip}>💡 事前決済は、現在は未実施です。任意でご利用いただく機能で、開始する際に、条件を事前にご案内します。事前決済を利用すると、無断キャンセルのリスクを低減できます。</div>
 
         {/* 10. Googleカレンダー */}
         <div id="calendar" style={sectionTitle}>
@@ -324,7 +324,7 @@ export default function SalonManualPage() {
             { label: '申請中の予約数', desc: '承認待ちの予約件数。定期的に確認して期限切れを防いでください。' },
             { label: '今月の予約数', desc: '当月に確定した予約件数の合計。' },
             { label: '予約承認率', desc: '申請された予約のうち承認した割合。高いほどユーザーの信頼につながります。' },
-            { label: '今月の売上', desc: '確定予約のメニュー価格の合計。事前決済分のみ反映されます。' },
+            { label: '今月の売上', desc: '完了した予約のメニュー価格の合計です。' },
           ].map(item => (
             <div key={item.label} style={{ display: 'flex', gap: 12, marginBottom: 10, alignItems: 'flex-start' }}>
               <div style={{ background: '#F3F3F3', border: '1px solid #DBDBDB', color: '#333', fontSize: 11, fontWeight: 700, borderRadius: 6, padding: '2px 10px', flexShrink: 0, marginTop: 1 }}>{item.label}</div>

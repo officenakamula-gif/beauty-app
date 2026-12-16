@@ -943,12 +943,15 @@ function DashboardContent() {
                                     </div>
                                     <div>
                                         <div style={{ fontSize: 13, fontWeight: 700, color: salonForm.use_prepayment ? '#E1306C' : '#737373' }}>
-                                            {salonForm.use_prepayment ? '事前決済を利用する（推奨）' : '事前決済を利用しない（現地払いのみ）'}
+                                            {salonForm.use_prepayment ? '事前決済を利用する' : '事前決済を利用しない（現地払いのみ）'}
                                         </div>
                                         <div style={{ fontSize: 11, color: '#737373', marginTop: 2 }}>
                                             ONにするとユーザーが予約申請時にクレジットカードで仮払いし、承認時に決済確定されます
                                         </div>
                                     </div>
+                                </div>
+                                <div style={{ fontSize: 11, color: '#737373', marginTop: 6, lineHeight: 1.8 }}>
+                                    事前決済は、現在は未実施です。任意でご利用いただく機能で、利用する場合のみ、決済手数料などが決済額から差し引かれます。開始する際は、条件を事前にご案内します。
                                 </div>
                                 {salonForm.use_prepayment && (
                                     <div style={{ marginTop: 8, background: '#FFF8E1', border: '1px solid #FFE082', borderRadius: 8, padding: '10px 12px', fontSize: 11, color: '#7A5800', lineHeight: 1.9 }}>
@@ -1024,10 +1027,9 @@ function DashboardContent() {
                             <div style={{ marginBottom: 20, paddingTop: 20, borderTop: '1px solid #DBDBDB' }}>
                                 <div style={{ fontSize: 12, fontWeight: 700, color: '#737373', letterSpacing: '0.08em', marginBottom: 14 }}>振込口座情報</div>
                                 <div style={{ background: '#FFF8E1', border: '1px solid #FFE082', borderRadius: 10, padding: '12px 14px', marginBottom: 14, fontSize: 12, color: '#7A5800', lineHeight: 2.0 }}>
-                                    事前決済を利用する場合に必要です。<br />
-                                    売上から手数料5%を引いた金額が振り込まれます。<br />
-                                    <span style={{ fontWeight: 700 }}>月末締め・翌月末振込</span>（土日祝の場合は営業日前倒し）<br />
-                                    振込手数料：別途330円（税込）
+                                    事前決済を利用する場合に必要です（事前決済は、現在は未実施です）。<br />
+                                    利用する場合のみ、決済手数料などが決済額から差し引かれます。<br />
+                                    手数料などの条件や、振込の時期は、事前決済の開始時に、事前にご案内します。
                                 </div>
                                 <div style={{ marginBottom: 10 }}>
                                     <input value={salonForm.bank_name} onChange={e => setSalonForm({ ...salonForm, bank_name: e.target.value })} placeholder="銀行名（例：三菱UFJ銀行）" style={inputStyle} />
